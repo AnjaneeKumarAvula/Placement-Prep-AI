@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { Layout } from "@/components/layout/Layout";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Plus, Trash2, Download } from "lucide-react";
+import { motion } from "framer-motion";
 
 export default function ResumeBuilder() {
   const [personal, setPersonal] = useState({
@@ -59,179 +59,184 @@ export default function ResumeBuilder() {
 
   return (
     <Layout>
-      <div className="flex flex-col h-[calc(100vh-100px)] print:h-auto print:block">
-        <div className="flex justify-between items-center mb-6 print:hidden">
+      <motion.div className="flex flex-col h-[calc(100vh-100px)] print:h-auto print:block animate-fade-up">
+        <motion.div 
+          className="flex justify-between items-center mb-6 print:hidden"
+          initial={{ opacity: 0, y: -16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4 }}
+        >
           <div>
-            <h1 className="text-3xl font-bold tracking-tight text-foreground">Resume Builder</h1>
+            <h1 className="text-3xl font-bold tracking-tight text-foreground gradient-text inline-block">Resume Builder</h1>
             <p className="text-muted-foreground mt-1">Fill the details and export a clean PDF.</p>
           </div>
-          <Button onClick={handlePrint} className="gap-2">
+          <Button onClick={handlePrint} className="gap-2 btn-premium text-white">
             <Download className="h-4 w-4" /> Export PDF
           </Button>
-        </div>
+        </motion.div>
 
         <div className="flex gap-8 flex-1 overflow-hidden print:block print:overflow-visible">
           {/* Editor Form Panel */}
           <div className="w-1/2 overflow-y-auto pr-4 space-y-6 pb-20 print:hidden">
-            <Card className="border-sidebar-border">
-              <CardHeader>
-                <CardTitle>Personal Info</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
+            <div className="glass-card rounded-2xl p-6">
+              <div className="mb-4">
+                <h3 className="text-xl font-semibold">Personal Info</h3>
+              </div>
+              <div className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label>Full Name</Label>
-                    <Input value={personal.name} onChange={e => setPersonal({...personal, name: e.target.value})} />
+                    <Input value={personal.name} onChange={e => setPersonal({...personal, name: e.target.value})} className="bg-background/50 border-border/50" />
                   </div>
                   <div className="space-y-2">
                     <Label>Email</Label>
-                    <Input value={personal.email} onChange={e => setPersonal({...personal, email: e.target.value})} />
+                    <Input value={personal.email} onChange={e => setPersonal({...personal, email: e.target.value})} className="bg-background/50 border-border/50" />
                   </div>
                   <div className="space-y-2">
                     <Label>Phone</Label>
-                    <Input value={personal.phone} onChange={e => setPersonal({...personal, phone: e.target.value})} />
+                    <Input value={personal.phone} onChange={e => setPersonal({...personal, phone: e.target.value})} className="bg-background/50 border-border/50" />
                   </div>
                   <div className="space-y-2">
                     <Label>LinkedIn</Label>
-                    <Input value={personal.linkedin} onChange={e => setPersonal({...personal, linkedin: e.target.value})} />
+                    <Input value={personal.linkedin} onChange={e => setPersonal({...personal, linkedin: e.target.value})} className="bg-background/50 border-border/50" />
                   </div>
                   <div className="space-y-2">
                     <Label>GitHub</Label>
-                    <Input value={personal.github} onChange={e => setPersonal({...personal, github: e.target.value})} />
+                    <Input value={personal.github} onChange={e => setPersonal({...personal, github: e.target.value})} className="bg-background/50 border-border/50" />
                   </div>
                 </div>
                 <div className="space-y-2 mt-4">
                   <Label>Objective</Label>
-                  <Textarea value={personal.objective} onChange={e => setPersonal({...personal, objective: e.target.value})} />
+                  <Textarea value={personal.objective} onChange={e => setPersonal({...personal, objective: e.target.value})} className="bg-background/50 border-border/50 resize-none" />
                 </div>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
 
-            <Card className="border-sidebar-border">
-              <CardHeader className="flex flex-row items-center justify-between">
-                <CardTitle>Education</CardTitle>
-                <Button variant="outline" size="sm" onClick={addEducation}><Plus className="h-4 w-4 mr-2"/> Add</Button>
-              </CardHeader>
-              <CardContent className="space-y-6">
+            <div className="glass-card rounded-2xl p-6">
+              <div className="flex flex-row items-center justify-between mb-4">
+                <h3 className="text-xl font-semibold">Education</h3>
+                <Button variant="outline" size="sm" onClick={addEducation} className="rounded-xl"><Plus className="h-4 w-4 mr-2"/> Add</Button>
+              </div>
+              <div className="space-y-6">
                 {education.map((edu, index) => (
-                  <div key={edu.id} className="space-y-4 pb-4 border-b last:border-0 relative group">
+                  <div key={edu.id} className="space-y-4 pb-4 border-b border-border/50 last:border-0 relative group">
                     <Button variant="ghost" size="icon" className="absolute -right-2 -top-2 text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100 transition-opacity" onClick={() => removeEducation(edu.id)}>
                       <Trash2 className="h-4 w-4" />
                     </Button>
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <Label>Institution</Label>
-                        <Input value={edu.institution} onChange={e => updateEducation(edu.id, 'institution', e.target.value)} />
+                        <Input value={edu.institution} onChange={e => updateEducation(edu.id, 'institution', e.target.value)} className="bg-background/50 border-border/50" />
                       </div>
                       <div className="space-y-2">
                         <Label>Degree/Course</Label>
-                        <Input value={edu.degree} onChange={e => updateEducation(edu.id, 'degree', e.target.value)} />
+                        <Input value={edu.degree} onChange={e => updateEducation(edu.id, 'degree', e.target.value)} className="bg-background/50 border-border/50" />
                       </div>
                       <div className="space-y-2">
                         <Label>Year (e.g. 2020-2024)</Label>
-                        <Input value={edu.year} onChange={e => updateEducation(edu.id, 'year', e.target.value)} />
+                        <Input value={edu.year} onChange={e => updateEducation(edu.id, 'year', e.target.value)} className="bg-background/50 border-border/50" />
                       </div>
                       <div className="space-y-2">
                         <Label>CGPA / %</Label>
-                        <Input value={edu.cgpa} onChange={e => updateEducation(edu.id, 'cgpa', e.target.value)} />
+                        <Input value={edu.cgpa} onChange={e => updateEducation(edu.id, 'cgpa', e.target.value)} className="bg-background/50 border-border/50" />
                       </div>
                     </div>
                   </div>
                 ))}
-              </CardContent>
-            </Card>
+              </div>
+            </div>
 
-            <Card className="border-sidebar-border">
-              <CardHeader>
-                <CardTitle>Skills</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
+            <div className="glass-card rounded-2xl p-6">
+              <div className="mb-4">
+                <h3 className="text-xl font-semibold">Skills</h3>
+              </div>
+              <div className="space-y-4">
                 <div className="space-y-2">
                   <Label>Languages</Label>
-                  <Input value={skills.languages} onChange={e => setSkills({...skills, languages: e.target.value})} placeholder="e.g. C++, Java, Python" />
+                  <Input value={skills.languages} onChange={e => setSkills({...skills, languages: e.target.value})} placeholder="e.g. C++, Java, Python" className="bg-background/50 border-border/50" />
                 </div>
                 <div className="space-y-2">
                   <Label>Frameworks/Libraries</Label>
-                  <Input value={skills.frameworks} onChange={e => setSkills({...skills, frameworks: e.target.value})} placeholder="e.g. React, Node, Express" />
+                  <Input value={skills.frameworks} onChange={e => setSkills({...skills, frameworks: e.target.value})} placeholder="e.g. React, Node, Express" className="bg-background/50 border-border/50" />
                 </div>
                 <div className="space-y-2">
                   <Label>Tools</Label>
-                  <Input value={skills.tools} onChange={e => setSkills({...skills, tools: e.target.value})} placeholder="e.g. Git, Docker, Linux" />
+                  <Input value={skills.tools} onChange={e => setSkills({...skills, tools: e.target.value})} placeholder="e.g. Git, Docker, Linux" className="bg-background/50 border-border/50" />
                 </div>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
 
-            <Card className="border-sidebar-border">
-              <CardHeader className="flex flex-row items-center justify-between">
-                <CardTitle>Projects</CardTitle>
-                <Button variant="outline" size="sm" onClick={addProject}><Plus className="h-4 w-4 mr-2"/> Add</Button>
-              </CardHeader>
-              <CardContent className="space-y-6">
+            <div className="glass-card rounded-2xl p-6">
+              <div className="flex flex-row items-center justify-between mb-4">
+                <h3 className="text-xl font-semibold">Projects</h3>
+                <Button variant="outline" size="sm" onClick={addProject} className="rounded-xl"><Plus className="h-4 w-4 mr-2"/> Add</Button>
+              </div>
+              <div className="space-y-6">
                 {projects.map((proj) => (
-                  <div key={proj.id} className="space-y-4 pb-4 border-b last:border-0 relative group">
+                  <div key={proj.id} className="space-y-4 pb-4 border-b border-border/50 last:border-0 relative group">
                     <Button variant="ghost" size="icon" className="absolute -right-2 -top-2 text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100 transition-opacity" onClick={() => removeProject(proj.id)}>
                       <Trash2 className="h-4 w-4" />
                     </Button>
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <Label>Project Title</Label>
-                        <Input value={proj.title} onChange={e => updateProject(proj.id, 'title', e.target.value)} />
+                        <Input value={proj.title} onChange={e => updateProject(proj.id, 'title', e.target.value)} className="bg-background/50 border-border/50" />
                       </div>
                       <div className="space-y-2">
                         <Label>Link/Repo</Label>
-                        <Input value={proj.link} onChange={e => updateProject(proj.id, 'link', e.target.value)} />
+                        <Input value={proj.link} onChange={e => updateProject(proj.id, 'link', e.target.value)} className="bg-background/50 border-border/50" />
                       </div>
                     </div>
                     <div className="space-y-2">
                       <Label>Tech Stack</Label>
-                      <Input value={proj.tech} onChange={e => updateProject(proj.id, 'tech', e.target.value)} />
+                      <Input value={proj.tech} onChange={e => updateProject(proj.id, 'tech', e.target.value)} className="bg-background/50 border-border/50" />
                     </div>
                     <div className="space-y-2">
                       <Label>Description</Label>
-                      <Textarea value={proj.description} onChange={e => updateProject(proj.id, 'description', e.target.value)} />
+                      <Textarea value={proj.description} onChange={e => updateProject(proj.id, 'description', e.target.value)} className="bg-background/50 border-border/50 resize-none" />
                     </div>
                   </div>
                 ))}
-              </CardContent>
-            </Card>
+              </div>
+            </div>
 
-            <Card className="border-sidebar-border">
-              <CardHeader className="flex flex-row items-center justify-between">
-                <CardTitle>Experience</CardTitle>
-                <Button variant="outline" size="sm" onClick={addExperience}><Plus className="h-4 w-4 mr-2"/> Add</Button>
-              </CardHeader>
-              <CardContent className="space-y-6">
+            <div className="glass-card rounded-2xl p-6">
+              <div className="flex flex-row items-center justify-between mb-4">
+                <h3 className="text-xl font-semibold">Experience</h3>
+                <Button variant="outline" size="sm" onClick={addExperience} className="rounded-xl"><Plus className="h-4 w-4 mr-2"/> Add</Button>
+              </div>
+              <div className="space-y-6">
                 {experience.map((exp) => (
-                  <div key={exp.id} className="space-y-4 pb-4 border-b last:border-0 relative group">
+                  <div key={exp.id} className="space-y-4 pb-4 border-b border-border/50 last:border-0 relative group">
                     <Button variant="ghost" size="icon" className="absolute -right-2 -top-2 text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100 transition-opacity" onClick={() => removeExperience(exp.id)}>
                       <Trash2 className="h-4 w-4" />
                     </Button>
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <Label>Company</Label>
-                        <Input value={exp.company} onChange={e => updateExperience(exp.id, 'company', e.target.value)} />
+                        <Input value={exp.company} onChange={e => updateExperience(exp.id, 'company', e.target.value)} className="bg-background/50 border-border/50" />
                       </div>
                       <div className="space-y-2">
                         <Label>Role</Label>
-                        <Input value={exp.role} onChange={e => updateExperience(exp.id, 'role', e.target.value)} />
+                        <Input value={exp.role} onChange={e => updateExperience(exp.id, 'role', e.target.value)} className="bg-background/50 border-border/50" />
                       </div>
                     </div>
                     <div className="space-y-2">
                       <Label>Duration</Label>
-                      <Input value={exp.duration} onChange={e => updateExperience(exp.id, 'duration', e.target.value)} />
+                      <Input value={exp.duration} onChange={e => updateExperience(exp.id, 'duration', e.target.value)} className="bg-background/50 border-border/50" />
                     </div>
                     <div className="space-y-2">
                       <Label>Description</Label>
-                      <Textarea value={exp.description} onChange={e => updateExperience(exp.id, 'description', e.target.value)} />
+                      <Textarea value={exp.description} onChange={e => updateExperience(exp.id, 'description', e.target.value)} className="bg-background/50 border-border/50 resize-none" />
                     </div>
                   </div>
                 ))}
-              </CardContent>
-            </Card>
+              </div>
+            </div>
           </div>
 
           {/* Live Preview Panel */}
-          <div className="w-1/2 overflow-y-auto bg-white dark:bg-zinc-100 rounded-lg shadow-sm border p-8 print:w-full print:border-none print:shadow-none print:p-0">
+          <div className="w-1/2 overflow-y-auto bg-white dark:bg-zinc-100 rounded-2xl shadow-sm border p-8 print:w-full print:border-none print:shadow-none print:p-0">
             <div className="max-w-[800px] mx-auto text-black font-sans print:max-w-none">
               
               {/* Header */}
@@ -330,7 +335,7 @@ export default function ResumeBuilder() {
             </div>
           </div>
         </div>
-      </div>
+      </motion.div>
 
       {/* Styles to handle print specifically */}
       <style>{`

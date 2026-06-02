@@ -2,10 +2,10 @@ import { useState } from "react";
 import { Layout } from "@/components/layout/Layout";
 import { QuizEngine } from "@/components/quiz/QuizEngine";
 import { aptitudeQuestions } from "@/lib/questions/aptitude";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BrainCircuit, Calculator, MessageSquare } from "lucide-react";
+import { motion } from "framer-motion";
 
 export default function AptitudePractice() {
   const [activeQuiz, setActiveQuiz] = useState<string | null>(null);
@@ -42,16 +42,20 @@ export default function AptitudePractice() {
     const categoryInfo = categories.find(c => c.id === activeQuiz);
     return (
       <Layout>
-        <div className="mb-6">
+        <motion.div 
+          className="mb-6"
+          initial={{ opacity: 0, x: -16 }}
+          animate={{ opacity: 1, x: 0 }}
+        >
           <Button variant="ghost" onClick={() => setActiveQuiz(null)} className="mb-4">
             ← Back to Categories
           </Button>
-        </div>
+        </motion.div>
         {categoryInfo && (
           <QuizEngine 
             title={`${categoryInfo.title} Practice`}
             category={`Aptitude - ${categoryInfo.title}`}
-            questions={categoryInfo.questions.slice(0, 10)} // Take 10 questions for a session
+            questions={categoryInfo.questions.slice(0, 10)}
             onComplete={() => {}}
           />
         )}
@@ -61,117 +65,82 @@ export default function AptitudePractice() {
 
   return (
     <Layout>
-      <div className="flex flex-col gap-6 max-w-5xl mx-auto">
-        <div>
+      <motion.div 
+        className="flex flex-col gap-6 max-w-5xl mx-auto animate-fade-up"
+      >
+        <motion.div 
+          initial={{ opacity: 0, y: -16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4 }}
+        >
           <h1 className="text-3xl font-bold tracking-tight text-foreground">Aptitude Practice</h1>
           <p className="text-muted-foreground mt-2">Master the initial screening rounds with targeted practice.</p>
-        </div>
+        </motion.div>
 
         <Tabs defaultValue="all" className="w-full mt-4">
-          <TabsList className="w-full max-w-md grid grid-cols-4">
-            <TabsTrigger value="all">All</TabsTrigger>
-            <TabsTrigger value="quant">Quant</TabsTrigger>
-            <TabsTrigger value="logic">Logic</TabsTrigger>
-            <TabsTrigger value="verbal">Verbal</TabsTrigger>
+          <TabsList className="w-full max-w-md grid grid-cols-4 bg-muted/50 p-1 rounded-xl">
+            <TabsTrigger value="all" className="rounded-lg">All</TabsTrigger>
+            <TabsTrigger value="quant" className="rounded-lg">Quant</TabsTrigger>
+            <TabsTrigger value="logic" className="rounded-lg">Logic</TabsTrigger>
+            <TabsTrigger value="verbal" className="rounded-lg">Verbal</TabsTrigger>
           </TabsList>
           
           <TabsContent value="all" className="mt-6">
             <div className="grid gap-6 md:grid-cols-3">
-              {categories.map((cat) => {
+              {categories.map((cat, i) => {
                 const Icon = cat.icon;
                 return (
-                  <Card key={cat.id} className="flex flex-col border-sidebar-border hover:border-primary/50 transition-colors">
-                    <CardHeader>
-                      <div className="h-12 w-12 rounded-lg bg-primary/10 flex items-center justify-center mb-4">
-                        <Icon className="h-6 w-6 text-primary" />
+                  <motion.div key={cat.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.1 }}>
+                    <div className="glass-card rounded-2xl p-6 flex flex-col h-full group">
+                      <div className="mb-4">
+                        <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                          <Icon className="h-6 w-6 text-primary" />
+                        </div>
+                        <h3 className="text-xl font-semibold mb-2">{cat.title}</h3>
+                        <p className="text-sm text-muted-foreground">{cat.description}</p>
                       </div>
-                      <CardTitle>{cat.title}</CardTitle>
-                      <CardDescription>{cat.description}</CardDescription>
-                    </CardHeader>
-                    <CardContent className="mt-auto pt-4">
-                      <Button className="w-full" onClick={() => startQuiz(cat.id)}>
-                        Start 10 Qs Quiz
-                      </Button>
-                    </CardContent>
-                  </Card>
+                      <div className="mt-auto pt-6">
+                        <Button className="w-full btn-premium text-white" onClick={() => startQuiz(cat.id)}>
+                          Start 10 Qs Quiz
+                        </Button>
+                      </div>
+                    </div>
+                  </motion.div>
                 );
               })}
             </div>
           </TabsContent>
-          
-          <TabsContent value="quant" className="mt-6">
-             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {categories.filter(c => c.id === 'Quantitative').map((cat) => {
-                    const Icon = cat.icon;
-                    return (
-                    <Card key={cat.id} className="flex flex-col border-sidebar-border hover:border-primary/50 transition-colors">
-                        <CardHeader>
-                        <div className="h-12 w-12 rounded-lg bg-primary/10 flex items-center justify-center mb-4">
-                            <Icon className="h-6 w-6 text-primary" />
+
+          {['quant', 'logic', 'verbal'].map(tabValue => {
+            const filterId = tabValue === 'quant' ? 'Quantitative' : tabValue === 'logic' ? 'Logical' : 'Verbal';
+            return (
+              <TabsContent key={tabValue} value={tabValue} className="mt-6">
+                 <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                    {categories.filter(c => c.id === filterId).map((cat) => {
+                        const Icon = cat.icon;
+                        return (
+                        <div key={cat.id} className="glass-card rounded-2xl p-6 flex flex-col h-full group">
+                            <div className="mb-4">
+                              <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                                <Icon className="h-6 w-6 text-primary" />
+                              </div>
+                              <h3 className="text-xl font-semibold mb-2">{cat.title}</h3>
+                              <p className="text-sm text-muted-foreground">{cat.description}</p>
+                            </div>
+                            <div className="mt-auto pt-6">
+                              <Button className="w-full btn-premium text-white" onClick={() => startQuiz(cat.id)}>
+                                Start Practice
+                              </Button>
+                            </div>
                         </div>
-                        <CardTitle>{cat.title}</CardTitle>
-                        <CardDescription>{cat.description}</CardDescription>
-                        </CardHeader>
-                        <CardContent className="mt-auto pt-4">
-                        <Button className="w-full" onClick={() => startQuiz(cat.id)}>
-                            Start Practice
-                        </Button>
-                        </CardContent>
-                    </Card>
-                    );
-                })}
-             </div>
-          </TabsContent>
-          
-          <TabsContent value="logic" className="mt-6">
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {categories.filter(c => c.id === 'Logical').map((cat) => {
-                    const Icon = cat.icon;
-                    return (
-                    <Card key={cat.id} className="flex flex-col border-sidebar-border hover:border-primary/50 transition-colors">
-                        <CardHeader>
-                        <div className="h-12 w-12 rounded-lg bg-primary/10 flex items-center justify-center mb-4">
-                            <Icon className="h-6 w-6 text-primary" />
-                        </div>
-                        <CardTitle>{cat.title}</CardTitle>
-                        <CardDescription>{cat.description}</CardDescription>
-                        </CardHeader>
-                        <CardContent className="mt-auto pt-4">
-                        <Button className="w-full" onClick={() => startQuiz(cat.id)}>
-                            Start Practice
-                        </Button>
-                        </CardContent>
-                    </Card>
-                    );
-                })}
-             </div>
-          </TabsContent>
-          
-          <TabsContent value="verbal" className="mt-6">
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {categories.filter(c => c.id === 'Verbal').map((cat) => {
-                    const Icon = cat.icon;
-                    return (
-                    <Card key={cat.id} className="flex flex-col border-sidebar-border hover:border-primary/50 transition-colors">
-                        <CardHeader>
-                        <div className="h-12 w-12 rounded-lg bg-primary/10 flex items-center justify-center mb-4">
-                            <Icon className="h-6 w-6 text-primary" />
-                        </div>
-                        <CardTitle>{cat.title}</CardTitle>
-                        <CardDescription>{cat.description}</CardDescription>
-                        </CardHeader>
-                        <CardContent className="mt-auto pt-4">
-                        <Button className="w-full" onClick={() => startQuiz(cat.id)}>
-                            Start Practice
-                        </Button>
-                        </CardContent>
-                    </Card>
-                    );
-                })}
-             </div>
-          </TabsContent>
+                        );
+                    })}
+                 </div>
+              </TabsContent>
+            )
+          })}
         </Tabs>
-      </div>
+      </motion.div>
     </Layout>
   );
 }

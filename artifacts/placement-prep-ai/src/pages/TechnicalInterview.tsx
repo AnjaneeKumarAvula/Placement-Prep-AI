@@ -2,9 +2,9 @@ import { useState } from "react";
 import { Layout } from "@/components/layout/Layout";
 import { QuizEngine } from "@/components/quiz/QuizEngine";
 import { technicalQuestions } from "@/lib/questions/technical";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Database, Network, Binary, Cpu } from "lucide-react";
+import { motion } from "framer-motion";
 
 export default function TechnicalInterview() {
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
@@ -48,11 +48,11 @@ export default function TechnicalInterview() {
     const catInfo = categories.find(c => c.id === activeCategory);
     return (
       <Layout>
-        <div className="mb-6">
+        <motion.div className="mb-6" initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }}>
           <Button variant="ghost" onClick={() => setActiveCategory(null)} className="mb-4">
             ← Back to Subjects
           </Button>
-        </div>
+        </motion.div>
         {catInfo && (
           <QuizEngine 
             title={`Technical - ${catInfo.title}`}
@@ -66,38 +66,38 @@ export default function TechnicalInterview() {
 
   return (
     <Layout>
-      <div className="flex flex-col gap-6 max-w-5xl mx-auto">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">Technical Interview</h1>
-          <p className="text-muted-foreground mt-2">Test your Computer Science fundamentals.</p>
+      <motion.div className="flex flex-col gap-6 max-w-5xl mx-auto animate-fade-up">
+        <div className="mb-4">
+          <h1 className="text-3xl font-bold tracking-tight text-foreground gradient-text inline-block">Technical Interview</h1>
+          <p className="text-muted-foreground mt-2 text-lg">Test your Computer Science fundamentals.</p>
         </div>
 
         <div className="grid gap-6 md:grid-cols-2">
-          {categories.map((cat) => {
+          {categories.map((cat, i) => {
             const Icon = cat.icon;
             return (
-              <Card key={cat.id} className="flex flex-col border-sidebar-border hover:border-primary/50 transition-colors">
-                <CardHeader>
-                  <div className="flex items-center gap-4 mb-2">
-                    <div className="h-12 w-12 rounded-lg bg-primary/10 flex items-center justify-center">
-                        <Icon className="h-6 w-6 text-primary" />
+              <motion.div key={cat.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.1 }}>
+                <div className="glass-card rounded-2xl p-6 flex flex-col h-full group hover:border-primary/40">
+                  <div className="flex items-center gap-5 mb-6">
+                    <div className="h-16 w-16 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform group-hover:bg-primary/20">
+                        <Icon className="h-8 w-8 text-primary" />
                     </div>
                     <div>
-                        <CardTitle className="text-xl">{cat.title}</CardTitle>
-                        <CardDescription>{cat.description}</CardDescription>
+                        <h3 className="text-xl font-semibold mb-1">{cat.title}</h3>
+                        <p className="text-sm text-muted-foreground">{cat.description}</p>
                     </div>
                   </div>
-                </CardHeader>
-                <CardContent className="mt-auto pt-4">
-                  <Button className="w-full" onClick={() => startQuiz(cat.id)}>
-                    Start 10 Qs Quiz
-                  </Button>
-                </CardContent>
-              </Card>
+                  <div className="mt-auto pt-2">
+                    <Button className="w-full btn-premium text-white h-12 text-base rounded-xl" onClick={() => startQuiz(cat.id)}>
+                      Start 10 Qs Quiz
+                    </Button>
+                  </div>
+                </div>
+              </motion.div>
             );
           })}
         </div>
-      </div>
+      </motion.div>
     </Layout>
   );
 }
