@@ -1,0 +1,354 @@
+import { useState } from "react";
+import { Layout } from "@/components/layout/Layout";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui/button";
+import { Plus, Trash2, Download } from "lucide-react";
+
+export default function ResumeBuilder() {
+  const [personal, setPersonal] = useState({
+    name: "John Doe",
+    email: "john@example.com",
+    phone: "+1 234 567 8900",
+    linkedin: "linkedin.com/in/johndoe",
+    github: "github.com/johndoe",
+    objective: "Highly motivated Software Engineering student seeking an entry-level development role."
+  });
+
+  const [education, setEducation] = useState([
+    { id: 1, institution: "State University", degree: "B.Tech Computer Science", year: "2020-2024", cgpa: "8.5" }
+  ]);
+
+  const [skills, setSkills] = useState({
+    languages: "JavaScript, Python, C++",
+    frameworks: "React, Node.js, Express",
+    tools: "Git, Docker, AWS"
+  });
+
+  const [projects, setProjects] = useState([
+    { id: 1, title: "E-Commerce App", description: "Full stack MERN application with Stripe integration.", tech: "MongoDB, Express, React, Node", link: "github.com/johndoe/ecommerce" }
+  ]);
+
+  const [experience, setExperience] = useState([
+    { id: 1, company: "Tech Corp", role: "Software Engineering Intern", duration: "Summer 2023", description: "Developed internal dashboard using React and GraphQL. Improved query performance by 20%." }
+  ]);
+
+  const addEducation = () => setEducation([...education, { id: Date.now(), institution: "", degree: "", year: "", cgpa: "" }]);
+  const removeEducation = (id: number) => setEducation(education.filter(e => e.id !== id));
+  const updateEducation = (id: number, field: string, value: string) => {
+    setEducation(education.map(e => e.id === id ? { ...e, [field]: value } : e));
+  };
+
+  const addProject = () => setProjects([...projects, { id: Date.now(), title: "", description: "", tech: "", link: "" }]);
+  const removeProject = (id: number) => setProjects(projects.filter(p => p.id !== id));
+  const updateProject = (id: number, field: string, value: string) => {
+    setProjects(projects.map(p => p.id === id ? { ...p, [field]: value } : p));
+  };
+
+  const addExperience = () => setExperience([...experience, { id: Date.now(), company: "", role: "", duration: "", description: "" }]);
+  const removeExperience = (id: number) => setExperience(experience.filter(e => e.id !== id));
+  const updateExperience = (id: number, field: string, value: string) => {
+    setExperience(experience.map(e => e.id === id ? { ...e, [field]: value } : e));
+  };
+
+  const handlePrint = () => {
+    window.print();
+  };
+
+  return (
+    <Layout>
+      <div className="flex flex-col h-[calc(100vh-100px)] print:h-auto print:block">
+        <div className="flex justify-between items-center mb-6 print:hidden">
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight text-foreground">Resume Builder</h1>
+            <p className="text-muted-foreground mt-1">Fill the details and export a clean PDF.</p>
+          </div>
+          <Button onClick={handlePrint} className="gap-2">
+            <Download className="h-4 w-4" /> Export PDF
+          </Button>
+        </div>
+
+        <div className="flex gap-8 flex-1 overflow-hidden print:block print:overflow-visible">
+          {/* Editor Form Panel */}
+          <div className="w-1/2 overflow-y-auto pr-4 space-y-6 pb-20 print:hidden">
+            <Card className="border-sidebar-border">
+              <CardHeader>
+                <CardTitle>Personal Info</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label>Full Name</Label>
+                    <Input value={personal.name} onChange={e => setPersonal({...personal, name: e.target.value})} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Email</Label>
+                    <Input value={personal.email} onChange={e => setPersonal({...personal, email: e.target.value})} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Phone</Label>
+                    <Input value={personal.phone} onChange={e => setPersonal({...personal, phone: e.target.value})} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>LinkedIn</Label>
+                    <Input value={personal.linkedin} onChange={e => setPersonal({...personal, linkedin: e.target.value})} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>GitHub</Label>
+                    <Input value={personal.github} onChange={e => setPersonal({...personal, github: e.target.value})} />
+                  </div>
+                </div>
+                <div className="space-y-2 mt-4">
+                  <Label>Objective</Label>
+                  <Textarea value={personal.objective} onChange={e => setPersonal({...personal, objective: e.target.value})} />
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="border-sidebar-border">
+              <CardHeader className="flex flex-row items-center justify-between">
+                <CardTitle>Education</CardTitle>
+                <Button variant="outline" size="sm" onClick={addEducation}><Plus className="h-4 w-4 mr-2"/> Add</Button>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                {education.map((edu, index) => (
+                  <div key={edu.id} className="space-y-4 pb-4 border-b last:border-0 relative group">
+                    <Button variant="ghost" size="icon" className="absolute -right-2 -top-2 text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100 transition-opacity" onClick={() => removeEducation(edu.id)}>
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label>Institution</Label>
+                        <Input value={edu.institution} onChange={e => updateEducation(edu.id, 'institution', e.target.value)} />
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Degree/Course</Label>
+                        <Input value={edu.degree} onChange={e => updateEducation(edu.id, 'degree', e.target.value)} />
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Year (e.g. 2020-2024)</Label>
+                        <Input value={edu.year} onChange={e => updateEducation(edu.id, 'year', e.target.value)} />
+                      </div>
+                      <div className="space-y-2">
+                        <Label>CGPA / %</Label>
+                        <Input value={edu.cgpa} onChange={e => updateEducation(edu.id, 'cgpa', e.target.value)} />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+
+            <Card className="border-sidebar-border">
+              <CardHeader>
+                <CardTitle>Skills</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  <Label>Languages</Label>
+                  <Input value={skills.languages} onChange={e => setSkills({...skills, languages: e.target.value})} placeholder="e.g. C++, Java, Python" />
+                </div>
+                <div className="space-y-2">
+                  <Label>Frameworks/Libraries</Label>
+                  <Input value={skills.frameworks} onChange={e => setSkills({...skills, frameworks: e.target.value})} placeholder="e.g. React, Node, Express" />
+                </div>
+                <div className="space-y-2">
+                  <Label>Tools</Label>
+                  <Input value={skills.tools} onChange={e => setSkills({...skills, tools: e.target.value})} placeholder="e.g. Git, Docker, Linux" />
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="border-sidebar-border">
+              <CardHeader className="flex flex-row items-center justify-between">
+                <CardTitle>Projects</CardTitle>
+                <Button variant="outline" size="sm" onClick={addProject}><Plus className="h-4 w-4 mr-2"/> Add</Button>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                {projects.map((proj) => (
+                  <div key={proj.id} className="space-y-4 pb-4 border-b last:border-0 relative group">
+                    <Button variant="ghost" size="icon" className="absolute -right-2 -top-2 text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100 transition-opacity" onClick={() => removeProject(proj.id)}>
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label>Project Title</Label>
+                        <Input value={proj.title} onChange={e => updateProject(proj.id, 'title', e.target.value)} />
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Link/Repo</Label>
+                        <Input value={proj.link} onChange={e => updateProject(proj.id, 'link', e.target.value)} />
+                      </div>
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Tech Stack</Label>
+                      <Input value={proj.tech} onChange={e => updateProject(proj.id, 'tech', e.target.value)} />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Description</Label>
+                      <Textarea value={proj.description} onChange={e => updateProject(proj.id, 'description', e.target.value)} />
+                    </div>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+
+            <Card className="border-sidebar-border">
+              <CardHeader className="flex flex-row items-center justify-between">
+                <CardTitle>Experience</CardTitle>
+                <Button variant="outline" size="sm" onClick={addExperience}><Plus className="h-4 w-4 mr-2"/> Add</Button>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                {experience.map((exp) => (
+                  <div key={exp.id} className="space-y-4 pb-4 border-b last:border-0 relative group">
+                    <Button variant="ghost" size="icon" className="absolute -right-2 -top-2 text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100 transition-opacity" onClick={() => removeExperience(exp.id)}>
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label>Company</Label>
+                        <Input value={exp.company} onChange={e => updateExperience(exp.id, 'company', e.target.value)} />
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Role</Label>
+                        <Input value={exp.role} onChange={e => updateExperience(exp.id, 'role', e.target.value)} />
+                      </div>
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Duration</Label>
+                      <Input value={exp.duration} onChange={e => updateExperience(exp.id, 'duration', e.target.value)} />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Description</Label>
+                      <Textarea value={exp.description} onChange={e => updateExperience(exp.id, 'description', e.target.value)} />
+                    </div>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Live Preview Panel */}
+          <div className="w-1/2 overflow-y-auto bg-white dark:bg-zinc-100 rounded-lg shadow-sm border p-8 print:w-full print:border-none print:shadow-none print:p-0">
+            <div className="max-w-[800px] mx-auto text-black font-sans print:max-w-none">
+              
+              {/* Header */}
+              <div className="text-center border-b-2 border-zinc-800 pb-4 mb-4">
+                <h1 className="text-3xl font-bold mb-2 uppercase">{personal.name || 'YOUR NAME'}</h1>
+                <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm text-zinc-700">
+                  {personal.email && <span>{personal.email}</span>}
+                  {personal.phone && <span>• {personal.phone}</span>}
+                  {personal.linkedin && <span>• {personal.linkedin}</span>}
+                  {personal.github && <span>• {personal.github}</span>}
+                </div>
+              </div>
+
+              {/* Objective */}
+              {personal.objective && (
+                <div className="mb-4">
+                  <p className="text-sm text-zinc-800 leading-relaxed">{personal.objective}</p>
+                </div>
+              )}
+
+              {/* Education */}
+              {education.length > 0 && (
+                <div className="mb-4">
+                  <h2 className="text-lg font-bold uppercase border-b border-zinc-300 mb-2">Education</h2>
+                  <div className="space-y-3">
+                    {education.map(edu => (
+                      <div key={edu.id} className="text-sm">
+                        <div className="flex justify-between font-bold">
+                          <span>{edu.institution}</span>
+                          <span>{edu.year}</span>
+                        </div>
+                        <div className="flex justify-between text-zinc-700">
+                          <span>{edu.degree}</span>
+                          {edu.cgpa && <span>CGPA/Percentage: {edu.cgpa}</span>}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Skills */}
+              {(skills.languages || skills.frameworks || skills.tools) && (
+                <div className="mb-4">
+                  <h2 className="text-lg font-bold uppercase border-b border-zinc-300 mb-2">Skills</h2>
+                  <div className="text-sm space-y-1">
+                    {skills.languages && <div><span className="font-bold">Languages: </span>{skills.languages}</div>}
+                    {skills.frameworks && <div><span className="font-bold">Frameworks: </span>{skills.frameworks}</div>}
+                    {skills.tools && <div><span className="font-bold">Tools: </span>{skills.tools}</div>}
+                  </div>
+                </div>
+              )}
+
+              {/* Projects */}
+              {projects.length > 0 && projects.some(p => p.title) && (
+                <div className="mb-4">
+                  <h2 className="text-lg font-bold uppercase border-b border-zinc-300 mb-2">Projects</h2>
+                  <div className="space-y-3">
+                    {projects.map(proj => (
+                      proj.title && (
+                        <div key={proj.id} className="text-sm">
+                          <div className="flex justify-between font-bold">
+                            <span>{proj.title}</span>
+                            {proj.link && <span className="font-normal text-blue-600 underline">{proj.link}</span>}
+                          </div>
+                          {proj.tech && <div className="text-zinc-700 italic mb-1">{proj.tech}</div>}
+                          <div className="text-zinc-800">{proj.description}</div>
+                        </div>
+                      )
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Experience */}
+              {experience.length > 0 && experience.some(e => e.company) && (
+                <div className="mb-4">
+                  <h2 className="text-lg font-bold uppercase border-b border-zinc-300 mb-2">Experience</h2>
+                  <div className="space-y-3">
+                    {experience.map(exp => (
+                      exp.company && (
+                        <div key={exp.id} className="text-sm">
+                          <div className="flex justify-between font-bold">
+                            <span>{exp.company}</span>
+                            <span>{exp.duration}</span>
+                          </div>
+                          <div className="font-semibold text-zinc-700 italic mb-1">{exp.role}</div>
+                          <div className="text-zinc-800">{exp.description}</div>
+                        </div>
+                      )
+                    ))}
+                  </div>
+                </div>
+              )}
+
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Styles to handle print specifically */}
+      <style>{`
+        @media print {
+          body * {
+            visibility: hidden;
+          }
+          .print\\:block, .print\\:block * {
+            visibility: visible;
+          }
+          .print\\:block {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+          }
+        }
+      `}</style>
+    </Layout>
+  );
+}
