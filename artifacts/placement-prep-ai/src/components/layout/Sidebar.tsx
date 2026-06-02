@@ -10,13 +10,15 @@ import {
   LineChart,
   Moon,
   Sun,
-  Flame
+  Flame,
+  BookOpen
 } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useStreak } from "@/lib/storage";
 
 const navItems = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/courses", label: "Courses", icon: BookOpen },
   { href: "/aptitude", label: "Aptitude", icon: BrainCircuit },
   { href: "/javascript", label: "JavaScript", icon: Code2 },
   { href: "/hr-interview", label: "HR Interview", icon: Users },

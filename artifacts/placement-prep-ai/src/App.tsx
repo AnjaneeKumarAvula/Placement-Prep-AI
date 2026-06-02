@@ -11,11 +11,15 @@ import HRInterview from "@/pages/HRInterview";
 import TechnicalInterview from "@/pages/TechnicalInterview";
 import ResumeBuilder from "@/pages/ResumeBuilder";
 import Analytics from "@/pages/Analytics";
+import Courses from "@/pages/Courses";
+import CoursePage from "@/pages/CoursePage";
 
 function Router() {
   return (
     <Switch>
       <Route path="/" component={Dashboard} />
+      <Route path="/courses" component={Courses} />
+      <Route path="/courses/:courseId" component={CoursePage} />
       <Route path="/aptitude" component={AptitudePractice} />
       <Route path="/javascript" component={JavaScriptPrep} />
       <Route path="/hr-interview" component={HRInterview} />
