@@ -1,146 +1,180 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { Layout } from "@/components/layout/Layout";
 import { QuizEngine } from "@/components/quiz/QuizEngine";
-import { aptitudeQuestions } from "@/lib/questions/aptitude";
+import { getRandomQuestions } from "@/lib/questions/aptitude";
+import type { AptitudeCategory } from "@/lib/questions/aptitude";
+import type { Question } from "@/components/quiz/QuizEngine";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { BrainCircuit, Calculator, MessageSquare } from "lucide-react";
-import { motion } from "framer-motion";
+import { cn } from "@/lib/utils";
+import {
+  Calculator,
+  BrainCircuit,
+  MessageSquare,
+  BarChart2,
+  Hash,
+  ChevronRight,
+} from "lucide-react";
+
+type CategoryDef = {
+  id: AptitudeCategory;
+  title: string;
+  description: string;
+  icon: React.ElementType;
+  totalQuestions: number;
+  quizSize: number;
+  color: string;
+};
+
+const CATEGORIES: CategoryDef[] = [
+  {
+    id: "Quantitative",
+    title: "Quantitative Aptitude",
+    description:
+      "Percentages, profit/loss, time & work, speed & distance, ratios, interest, and more.",
+    icon: Calculator,
+    totalQuestions: 70,
+    quizSize: 20,
+    color: "text-violet-500",
+  },
+  {
+    id: "Logical",
+    title: "Logical Reasoning",
+    description:
+      "Syllogisms, blood relations, coding-decoding, seating arrangements, and direction sense.",
+    icon: BrainCircuit,
+    totalQuestions: 70,
+    quizSize: 20,
+    color: "text-amber-500",
+  },
+  {
+    id: "Verbal",
+    title: "Verbal Ability",
+    description:
+      "Synonyms, antonyms, fill-in-the-blanks, sentence correction, and reading comprehension.",
+    icon: MessageSquare,
+    totalQuestions: 60,
+    quizSize: 20,
+    color: "text-emerald-500",
+  },
+  {
+    id: "DataInterpretation",
+    title: "Data Interpretation",
+    description:
+      "Tables, bar charts, pie charts, and line graphs with inline data sets.",
+    icon: BarChart2,
+    totalQuestions: 50,
+    quizSize: 15,
+    color: "text-sky-500",
+  },
+  {
+    id: "NumberSeries",
+    title: "Number Series",
+    description:
+      "Arithmetic, geometric, Fibonacci-type, difference, and alternating series patterns.",
+    icon: Hash,
+    totalQuestions: 50,
+    quizSize: 15,
+    color: "text-rose-500",
+  },
+];
 
 export default function AptitudePractice() {
-  const [activeQuiz, setActiveQuiz] = useState<string | null>(null);
+  const [activeCategory, setActiveCategory] = useState<AptitudeCategory | null>(null);
+  const [quizQuestions, setQuizQuestions] = useState<Question[]>([]);
 
-  const startQuiz = (category: string) => {
-    setActiveQuiz(category);
-  };
+  const startQuiz = useCallback((cat: CategoryDef) => {
+    const questions = getRandomQuestions(cat.id, cat.quizSize);
+    setQuizQuestions(questions);
+    setActiveCategory(cat.id);
+  }, []);
 
-  const categories = [
-    {
-      id: "Quantitative",
-      title: "Quantitative Aptitude",
-      description: "Numbers, percentages, time & work, averages.",
-      icon: Calculator,
-      questions: aptitudeQuestions.filter(q => q.category === "Quantitative" || !q.category)
-    },
-    {
-      id: "Logical",
-      title: "Logical Reasoning",
-      description: "Syllogisms, blood relations, series completion.",
-      icon: BrainCircuit,
-      questions: aptitudeQuestions.filter(q => q.category === "Logical")
-    },
-    {
-      id: "Verbal",
-      title: "Verbal Ability",
-      description: "Reading comprehension, grammar, vocabulary.",
-      icon: MessageSquare,
-      questions: aptitudeQuestions.filter(q => q.category === "Verbal")
-    }
-  ];
+  const handleBack = useCallback(() => {
+    setActiveCategory(null);
+    setQuizQuestions([]);
+  }, []);
 
-  if (activeQuiz) {
-    const categoryInfo = categories.find(c => c.id === activeQuiz);
+  if (activeCategory) {
+    const cat = CATEGORIES.find((c) => c.id === activeCategory)!;
     return (
       <Layout>
-        <motion.div 
-          className="mb-6"
-          initial={{ opacity: 0, x: -16 }}
-          animate={{ opacity: 1, x: 0 }}
-        >
-          <Button variant="ghost" onClick={() => setActiveQuiz(null)} className="mb-4">
+        <div className="animate-fade-up">
+          <Button variant="ghost" onClick={handleBack} className="mb-6 -ml-2">
             ← Back to Categories
           </Button>
-        </motion.div>
-        {categoryInfo && (
-          <QuizEngine 
-            title={`${categoryInfo.title} Practice`}
-            category={`Aptitude - ${categoryInfo.title}`}
-            questions={categoryInfo.questions.slice(0, 10)}
-            onComplete={() => {}}
+          <QuizEngine
+            title={`${cat.title} — ${cat.quizSize} Random Questions`}
+            category={`Aptitude - ${cat.title}`}
+            questions={quizQuestions}
+            onComplete={handleBack}
           />
-        )}
+        </div>
       </Layout>
     );
   }
 
   return (
     <Layout>
-      <motion.div 
-        className="flex flex-col gap-6 max-w-5xl mx-auto animate-fade-up"
-      >
-        <motion.div 
-          initial={{ opacity: 0, y: -16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
-        >
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">Aptitude Practice</h1>
-          <p className="text-muted-foreground mt-2">Master the initial screening rounds with targeted practice.</p>
-        </motion.div>
+      <div className="flex flex-col gap-8 pb-10">
+        <div className="animate-fade-up">
+          <h1 className="text-3xl font-bold tracking-tight">
+            Aptitude <span className="gradient-text">Practice</span>
+          </h1>
+          <p className="text-muted-foreground mt-1">
+            300+ unique questions across 5 categories. Questions are randomised on every attempt.
+          </p>
+        </div>
 
-        <Tabs defaultValue="all" className="w-full mt-4">
-          <TabsList className="w-full max-w-md grid grid-cols-4 bg-muted/50 p-1 rounded-xl">
-            <TabsTrigger value="all" className="rounded-lg">All</TabsTrigger>
-            <TabsTrigger value="quant" className="rounded-lg">Quant</TabsTrigger>
-            <TabsTrigger value="logic" className="rounded-lg">Logic</TabsTrigger>
-            <TabsTrigger value="verbal" className="rounded-lg">Verbal</TabsTrigger>
-          </TabsList>
-          
-          <TabsContent value="all" className="mt-6">
-            <div className="grid gap-6 md:grid-cols-3">
-              {categories.map((cat, i) => {
-                const Icon = cat.icon;
-                return (
-                  <motion.div key={cat.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.1 }}>
-                    <div className="glass-card rounded-2xl p-6 flex flex-col h-full group">
-                      <div className="mb-4">
-                        <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                          <Icon className="h-6 w-6 text-primary" />
-                        </div>
-                        <h3 className="text-xl font-semibold mb-2">{cat.title}</h3>
-                        <p className="text-sm text-muted-foreground">{cat.description}</p>
-                      </div>
-                      <div className="mt-auto pt-6">
-                        <Button className="w-full btn-premium text-white" onClick={() => startQuiz(cat.id)}>
-                          Start 10 Qs Quiz
-                        </Button>
-                      </div>
-                    </div>
-                  </motion.div>
-                );
-              })}
-            </div>
-          </TabsContent>
-
-          {['quant', 'logic', 'verbal'].map(tabValue => {
-            const filterId = tabValue === 'quant' ? 'Quantitative' : tabValue === 'logic' ? 'Logical' : 'Verbal';
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 animate-fade-up" style={{ animationDelay: "80ms", animationFillMode: "both" }}>
+          {CATEGORIES.map((cat, idx) => {
+            const Icon = cat.icon;
             return (
-              <TabsContent key={tabValue} value={tabValue} className="mt-6">
-                 <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                    {categories.filter(c => c.id === filterId).map((cat) => {
-                        const Icon = cat.icon;
-                        return (
-                        <div key={cat.id} className="glass-card rounded-2xl p-6 flex flex-col h-full group">
-                            <div className="mb-4">
-                              <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                                <Icon className="h-6 w-6 text-primary" />
-                              </div>
-                              <h3 className="text-xl font-semibold mb-2">{cat.title}</h3>
-                              <p className="text-sm text-muted-foreground">{cat.description}</p>
-                            </div>
-                            <div className="mt-auto pt-6">
-                              <Button className="w-full btn-premium text-white" onClick={() => startQuiz(cat.id)}>
-                                Start Practice
-                              </Button>
-                            </div>
-                        </div>
-                        );
-                    })}
-                 </div>
-              </TabsContent>
-            )
+              <div
+                key={cat.id}
+                className="glass-card rounded-2xl p-6 flex flex-col group animate-fade-up"
+                style={{ animationDelay: `${(idx + 1) * 70}ms`, animationFillMode: "both" }}
+              >
+                <div className="flex items-start justify-between mb-4">
+                  <div className={cn(
+                    "h-12 w-12 rounded-xl bg-muted flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform"
+                  )}>
+                    <Icon className={cn("h-6 w-6", cat.color)} />
+                  </div>
+                  <div className="flex flex-col items-end gap-1">
+                    <span className="text-xs font-semibold text-muted-foreground bg-muted px-2.5 py-1 rounded-full">
+                      {cat.totalQuestions} questions
+                    </span>
+                    <span className="text-xs text-muted-foreground">
+                      {cat.quizSize} per quiz
+                    </span>
+                  </div>
+                </div>
+
+                <h3 className="text-lg font-bold mb-1">{cat.title}</h3>
+                <p className="text-sm text-muted-foreground mb-6 flex-1">{cat.description}</p>
+
+                <Button
+                  className="btn-premium text-white w-full rounded-xl font-semibold flex items-center justify-center gap-2"
+                  onClick={() => startQuiz(cat)}
+                >
+                  Start Quiz
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
+              </div>
+            );
           })}
-        </Tabs>
-      </motion.div>
+        </div>
+
+        <div
+          className="glass-card rounded-2xl p-5 animate-fade-up"
+          style={{ animationDelay: "450ms", animationFillMode: "both" }}
+        >
+          <p className="text-sm text-muted-foreground text-center">
+            <span className="font-semibold text-foreground">300+ unique questions</span> across all categories ·{" "}
+            <span className="font-semibold text-foreground">Fully randomised</span> — no two quizzes are the same ·{" "}
+            <span className="font-semibold text-foreground">Detailed explanations</span> for every answer
+          </p>
+        </div>
+      </div>
     </Layout>
   );
 }
