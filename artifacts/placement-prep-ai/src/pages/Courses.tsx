@@ -2,11 +2,17 @@ import { Layout } from "@/components/layout/Layout";
 import { Link } from "wouter";
 import { getCompletedCount } from "@/lib/courseStorage";
 import { javascriptCourse } from "@/lib/courses/javascript-course";
+import { dsaCourse } from "@/lib/courses/dsa-course";
 import type { Course } from "@/lib/courses/types";
-import { GraduationCap, Clock, BarChart2, ChevronRight } from "lucide-react";
+import { GraduationCap, GitBranch, Clock, BarChart2, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const allCourses: Course[] = [javascriptCourse];
+const allCourses: Course[] = [javascriptCourse, dsaCourse];
+
+const courseIcons: Record<string, React.ReactNode> = {
+  Code2: <GraduationCap style={{ width: 24, height: 24, color: "white" }} />,
+  GitBranch: <GitBranch style={{ width: 24, height: 24, color: "white" }} />,
+};
 
 const levelColors: Record<string, string> = {
   Beginner: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20",
@@ -41,7 +47,7 @@ export default function Courses() {
                 <div className="flex items-start justify-between mb-4">
                   <div className="h-12 w-12 rounded-xl bg-primary flex items-center justify-center flex-shrink-0"
                     style={{ boxShadow: "0 0 16px rgba(139,92,246,0.3)" }}>
-                    <GraduationCap style={{ width: 24, height: 24, color: "white" }} />
+                    {courseIcons[course.icon] ?? <GraduationCap style={{ width: 24, height: 24, color: "white" }} />}
                   </div>
                   <span className={cn(
                     "text-xs px-2.5 py-1 rounded-full border font-medium",

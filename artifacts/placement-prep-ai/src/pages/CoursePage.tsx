@@ -4,6 +4,7 @@ import { Layout } from "@/components/layout/Layout";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { javascriptCourse } from "@/lib/courses/javascript-course";
+import { dsaCourse } from "@/lib/courses/dsa-course";
 import type { Course, Topic, QuizQuestion, Difficulty, Exercise } from "@/lib/courses/types";
 import {
   getCourseProgress,
@@ -25,7 +26,7 @@ import {
   Target,
 } from "lucide-react";
 
-const allCourses: Course[] = [javascriptCourse];
+const allCourses: Course[] = [javascriptCourse, dsaCourse];
 
 // ─── helpers ──────────────────────────────────────────────────────────────────
 
