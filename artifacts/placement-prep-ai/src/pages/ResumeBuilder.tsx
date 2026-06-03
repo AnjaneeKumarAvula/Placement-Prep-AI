@@ -4,10 +4,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { Plus, Trash2, Download } from "lucide-react";
+import { Plus, Trash2, Download, ScanSearch, FileText } from "lucide-react";
 import { motion } from "framer-motion";
+import ATSChecker from "@/components/ATSChecker";
+import { cn } from "@/lib/utils";
 
 export default function ResumeBuilder() {
+  const [activeTab, setActiveTab] = useState<"builder" | "ats">("builder");
   const [personal, setPersonal] = useState({
     name: "John Doe",
     email: "john@example.com",
@@ -60,22 +63,61 @@ export default function ResumeBuilder() {
   return (
     <Layout>
       <motion.div className="flex flex-col h-[calc(100vh-100px)] print:h-auto print:block animate-fade-up">
-        <motion.div 
-          className="flex justify-between items-center mb-6 print:hidden"
+        {/* Header */}
+        <motion.div
+          className="flex justify-between items-center mb-5 print:hidden"
           initial={{ opacity: 0, y: -16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4 }}
         >
           <div>
-            <h1 className="text-3xl font-bold tracking-tight text-foreground gradient-text inline-block">Resume Builder</h1>
-            <p className="text-muted-foreground mt-1">Fill the details and export a clean PDF.</p>
+            <h1 className="text-3xl font-bold tracking-tight text-foreground gradient-text inline-block">Resume Tools</h1>
+            <p className="text-muted-foreground mt-1">
+              {activeTab === "builder" ? "Fill the details and export a clean PDF." : "Check how well your resume passes ATS filters."}
+            </p>
           </div>
-          <Button onClick={handlePrint} className="gap-2 btn-premium text-white">
-            <Download className="h-4 w-4" /> Export PDF
-          </Button>
+          {activeTab === "builder" && (
+            <Button onClick={handlePrint} className="gap-2 btn-premium text-white">
+              <Download className="h-4 w-4" /> Export PDF
+            </Button>
+          )}
         </motion.div>
 
-        <div className="flex gap-8 flex-1 overflow-hidden print:block print:overflow-visible">
+        {/* Tabs */}
+        <div className="flex gap-1 p-1 bg-muted/30 rounded-xl w-fit mb-6 print:hidden">
+          <button
+            onClick={() => setActiveTab("builder")}
+            className={cn(
+              "flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all",
+              activeTab === "builder"
+                ? "bg-background text-foreground shadow-sm"
+                : "text-muted-foreground hover:text-foreground"
+            )}
+          >
+            <FileText className="h-4 w-4" /> Resume Builder
+          </button>
+          <button
+            onClick={() => setActiveTab("ats")}
+            className={cn(
+              "flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all",
+              activeTab === "ats"
+                ? "bg-background text-foreground shadow-sm"
+                : "text-muted-foreground hover:text-foreground"
+            )}
+          >
+            <ScanSearch className="h-4 w-4" /> ATS Checker
+          </button>
+        </div>
+
+        {/* ATS Checker tab */}
+        {activeTab === "ats" && (
+          <div className="flex-1 overflow-y-auto pb-10 pr-1">
+            <ATSChecker />
+          </div>
+        )}
+
+        {/* Builder tab */}
+        {activeTab === "builder" && <div className="flex gap-8 flex-1 overflow-hidden print:block print:overflow-visible">
           {/* Editor Form Panel */}
           <div className="w-1/2 overflow-y-auto pr-4 space-y-6 pb-20 print:hidden">
             <div className="glass-card rounded-2xl p-6">
@@ -334,7 +376,7 @@ export default function ResumeBuilder() {
 
             </div>
           </div>
-        </div>
+        </div>}
       </motion.div>
 
       {/* Styles to handle print specifically */}
