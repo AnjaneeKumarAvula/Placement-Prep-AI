@@ -13,6 +13,8 @@ import ResumeBuilder from "@/pages/ResumeBuilder";
 import Analytics from "@/pages/Analytics";
 import Courses from "@/pages/Courses";
 import CoursePage from "@/pages/CoursePage";
+import CompanyPrep from "@/pages/CompanyPrep";
+import MockInterview from "@/pages/MockInterview";
 
 function Router() {
   return (
@@ -24,6 +26,8 @@ function Router() {
       <Route path="/javascript" component={JavaScriptPrep} />
       <Route path="/hr-interview" component={HRInterview} />
       <Route path="/technical" component={TechnicalInterview} />
+      <Route path="/mock-interview" component={MockInterview} />
+      <Route path="/company-prep" component={CompanyPrep} />
       <Route path="/resume" component={ResumeBuilder} />
       <Route path="/analytics" component={Analytics} />
       <Route component={NotFound} />

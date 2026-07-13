@@ -1,0 +1,193 @@
+Transform this project into a complete, production-ready Placement Preparation Platform.
+
+CRITICAL REQUIREMENTS:
+- Every feature must be fully functional.
+- No placeholder content.
+- No dummy pages.
+- No fake buttons.
+- No incomplete sections.
+- No sample text such as "Lorem Ipsum".
+- Fix all existing bugs automatically.
+- Verify all navigation, quizzes, forms, dashboards, and progress tracking work correctly before completion.
+
+DESIGN REQUIREMENTS:
+- Create a premium modern UI inspired by Coursera, Udemy, LeetCode, InterviewBit, GeeksforGeeks, and PrepInsta.
+- Professional typography.
+- Smooth animations.
+- Mobile-first responsive design.
+- Glassmorphism cards where appropriate.
+- Dark mode and light mode.
+- Fast loading and optimized performance.
+- Consistent color palette and spacing.
+
+HOME PAGE:
+- Professional hero section.
+- Feature overview.
+- Learning progress summary.
+- Quick access to courses, aptitude, mock interviews, and HR preparation.
+- Motivational placement preparation section.
+
+COURSES SECTION:
+Create complete beginner-to-advanced learning paths for:
+- JavaScript
+- React
+- DBMS
+- Operating Systems
+- Computer Networks
+- SQL
+- Data Structures and Algorithms
+- Aptitude
+
+For every course:
+- Multiple modules.
+- Multiple topics per module.
+- Beginner-friendly explanations.
+- Real-world examples.
+- Visual learning content.
+- Practice exercises.
+- Key point summaries.
+
+TOPIC QUIZZES:
+For every topic:
+- Minimum 10-15 questions.
+- Questions related only to that topic.
+- Easy, Medium, Hard difficulty.
+- Detailed answer explanations.
+- Randomized question order.
+- Progress tracking.
+- Pass percentage requirement to unlock next topic.
+
+APTITUDE SECTION:
+Create a complete aptitude preparation system.
+
+Categories:
+- Quantitative Aptitude
+- Logical Reasoning
+- Verbal Ability
+- Data Interpretation
+
+Requirements:
+- Minimum 300 high-quality aptitude questions.
+- Real placement-level questions.
+- Detailed solutions.
+- Randomized tests.
+- Topic-wise practice.
+- Full mock aptitude tests.
+
+HR INTERVIEW SECTION:
+Replace the current single-question section completely.
+
+Create categories:
+- Software Developer
+- Frontend Developer
+- Backend Developer
+- Full Stack Developer
+- Java Developer
+- Python Developer
+- Data Analyst
+- Data Scientist
+- Business Analyst
+- Digital Marketing
+- Customer Support
+- HR Executive
+- General Freshers
+
+For every category:
+- Minimum 20 realistic HR interview questions.
+- Commonly asked interview questions.
+- Answer writing area.
+- Auto-save answers.
+- Interview progress tracker.
+- Interview completion summary.
+- Suggested answer guidance.
+
+TECHNICAL INTERVIEW SECTION:
+Create role-based technical interview preparation.
+
+Roles:
+- Java Developer
+- Frontend Developer
+- Backend Developer
+- Full Stack Developer
+- React Developer
+- Node.js Developer
+- MERN Stack Developer
+
+Requirements:
+- Minimum 20 technical questions per role.
+- Practical interview questions.
+- Detailed explanations.
+- Company-style interview preparation.
+
+MOCK INTERVIEW MODE:
+Create a realistic interview simulator.
+
+Features:
+- Role selection.
+- HR round.
+- Technical round.
+- Mixed round.
+- Timed interview mode.
+- Question-by-question flow.
+- Progress tracking.
+- Interview score.
+- Performance report.
+- Improvement suggestions.
+
+COMPANY PREPARATION SECTION:
+Create company-specific preparation.
+
+Companies:
+- TCS
+- Infosys
+- Wipro
+- Cognizant
+- Accenture
+- Capgemini
+- Deloitte
+- Tech Mahindra
+
+For each company:
+- Hiring process.
+- Aptitude pattern.
+- HR questions.
+- Technical questions.
+- Preparation tips.
+
+RESUME BUILDER:
+- Professional resume builder.
+- ATS-friendly templates.
+- Resume preview.
+- PDF export.
+- Resume tips.
+
+PROGRESS DASHBOARD:
+- Course completion tracking.
+- Quiz performance analytics.
+- Interview performance analytics.
+- Skill progress tracking.
+- Weak area identification.
+- Learning streak system.
+
+CERTIFICATES:
+Generate completion certificates when users complete a course.
+
+DATA STORAGE:
+- Save everything reliably.
+- Save quiz scores.
+- Save interview answers.
+- Save completed modules.
+- Save progress automatically.
+
+QUALITY ASSURANCE:
+Before completing development:
+- Test every page.
+- Test every quiz.
+- Test every interview section.
+- Test every button.
+- Test every route.
+- Test mobile responsiveness.
+- Fix every bug found.
+
+FINAL GOAL:
+The application should feel like a real commercial placement preparation platform that students can genuinely use to prepare for placements and interviews.

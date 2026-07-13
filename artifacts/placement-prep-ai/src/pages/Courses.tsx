@@ -3,15 +3,36 @@ import { Link } from "wouter";
 import { getCompletedCount } from "@/lib/courseStorage";
 import { javascriptCourse } from "@/lib/courses/javascript-course";
 import { dsaCourse } from "@/lib/courses/dsa-course";
+import { reactCourse } from "@/lib/courses/react-course";
+import { dbmsCourse } from "@/lib/courses/dbms-course";
+import { osCourse } from "@/lib/courses/os-course";
+import { cnCourse } from "@/lib/courses/cn-course";
+import { sqlCourse } from "@/lib/courses/sql-course";
 import type { Course } from "@/lib/courses/types";
-import { GraduationCap, GitBranch, Clock, BarChart2, ChevronRight } from "lucide-react";
+import {
+  GraduationCap, GitBranch, Clock, BarChart2, ChevronRight,
+  Atom, Database, Cpu, Network, Table2,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const allCourses: Course[] = [javascriptCourse, dsaCourse];
+const allCourses: Course[] = [
+  javascriptCourse,
+  reactCourse,
+  dsaCourse,
+  dbmsCourse,
+  osCourse,
+  cnCourse,
+  sqlCourse,
+];
 
 const courseIcons: Record<string, React.ReactNode> = {
   Code2: <GraduationCap style={{ width: 24, height: 24, color: "white" }} />,
   GitBranch: <GitBranch style={{ width: 24, height: 24, color: "white" }} />,
+  Atom: <Atom style={{ width: 24, height: 24, color: "white" }} />,
+  Database: <Database style={{ width: 24, height: 24, color: "white" }} />,
+  Cpu: <Cpu style={{ width: 24, height: 24, color: "white" }} />,
+  Network: <Network style={{ width: 24, height: 24, color: "white" }} />,
+  Table: <Table2 style={{ width: 24, height: 24, color: "white" }} />,
 };
 
 const levelColors: Record<string, string> = {
@@ -19,6 +40,16 @@ const levelColors: Record<string, string> = {
   Intermediate: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20",
   Advanced: "bg-rose-500/10 text-rose-500 border-rose-500/20",
   "All Levels": "bg-primary/10 text-primary border-primary/20",
+};
+
+const courseAccentColors: Record<string, string> = {
+  javascript: "from-yellow-500/20 to-transparent",
+  react: "from-sky-500/20 to-transparent",
+  dsa: "from-violet-500/20 to-transparent",
+  dbms: "from-emerald-500/20 to-transparent",
+  os: "from-rose-500/20 to-transparent",
+  cn: "from-orange-500/20 to-transparent",
+  sql: "from-blue-500/20 to-transparent",
 };
 
 export default function Courses() {
@@ -30,7 +61,7 @@ export default function Courses() {
             Learning <span className="gradient-text">Paths</span>
           </h1>
           <p className="text-muted-foreground mt-1">
-            Master skills through structured, topic-by-topic courses with quizzes and progress tracking.
+            {allCourses.length} complete courses from beginner to advanced — with quizzes, exercises, and progress tracking.
           </p>
         </div>
 
@@ -38,13 +69,17 @@ export default function Courses() {
           {allCourses.map((course, idx) => {
             const completedCount = getCompletedCount(course.id);
             const pct = Math.round((completedCount / course.totalTopics) * 100);
+            const accentGradient = courseAccentColors[course.id] || "from-primary/20 to-transparent";
             return (
               <div
                 key={course.id}
-                className="glass-card rounded-2xl p-6 flex flex-col animate-fade-up"
+                className="glass-card rounded-2xl p-6 flex flex-col animate-fade-up relative overflow-hidden"
                 style={{ animationDelay: `${idx * 80}ms`, animationFillMode: "both" }}
               >
-                <div className="flex items-start justify-between mb-4">
+                {/* Accent gradient */}
+                <div className={cn("absolute inset-0 bg-gradient-to-br pointer-events-none", accentGradient)} />
+
+                <div className="relative flex items-start justify-between mb-4">
                   <div className="h-12 w-12 rounded-xl bg-primary flex items-center justify-center flex-shrink-0"
                     style={{ boxShadow: "0 0 16px rgba(139,92,246,0.3)" }}>
                     {courseIcons[course.icon] ?? <GraduationCap style={{ width: 24, height: 24, color: "white" }} />}
@@ -57,10 +92,10 @@ export default function Courses() {
                   </span>
                 </div>
 
-                <h2 className="text-xl font-bold mb-1">{course.title}</h2>
-                <p className="text-sm text-muted-foreground mb-4 flex-1">{course.description}</p>
+                <h2 className="relative text-xl font-bold mb-1">{course.title}</h2>
+                <p className="relative text-sm text-muted-foreground mb-4 flex-1">{course.description}</p>
 
-                <div className="flex items-center gap-4 text-xs text-muted-foreground mb-4">
+                <div className="relative flex items-center gap-4 text-xs text-muted-foreground mb-4">
                   <span className="flex items-center gap-1">
                     <Clock style={{ width: 12, height: 12 }} />
                     {course.estimatedHours}h
@@ -71,7 +106,7 @@ export default function Courses() {
                   </span>
                 </div>
 
-                <div className="mb-4">
+                <div className="relative mb-4">
                   <div className="flex justify-between text-xs text-muted-foreground mb-1.5">
                     <span>{completedCount}/{course.totalTopics} completed</span>
                     <span>{pct}%</span>
@@ -86,7 +121,7 @@ export default function Courses() {
 
                 <Link href={`/courses/${course.id}`}>
                   <button
-                    className="btn-premium text-white w-full py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2"
+                    className="relative btn-premium text-white w-full py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2"
                     data-testid={`btn-start-course-${course.id}`}
                   >
                     {completedCount > 0 ? "Continue Learning" : "Start Learning"}

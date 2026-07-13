@@ -11,7 +11,9 @@ import {
   Moon,
   Sun,
   Flame,
-  BookOpen
+  BookOpen,
+  Building2,
+  Mic2,
 } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useStreak } from "@/lib/storage";
@@ -20,9 +22,10 @@ const navItems = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
   { href: "/courses", label: "Courses", icon: BookOpen },
   { href: "/aptitude", label: "Aptitude", icon: BrainCircuit },
-  { href: "/javascript", label: "JavaScript", icon: Code2 },
   { href: "/hr-interview", label: "HR Interview", icon: Users },
   { href: "/technical", label: "Technical", icon: TerminalSquare },
+  { href: "/mock-interview", label: "Mock Interview", icon: Mic2 },
+  { href: "/company-prep", label: "Company Prep", icon: Building2 },
   { href: "/resume", label: "Resume Builder", icon: FileText },
   { href: "/analytics", label: "Analytics", icon: LineChart },
 ];
