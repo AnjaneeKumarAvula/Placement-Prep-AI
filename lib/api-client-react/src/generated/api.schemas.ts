@@ -73,6 +73,20 @@ export interface MockSessionRecord {
   createdAt: string;
 }
 
+export interface HrAnswerRecord {
+  id: number;
+  categoryId: string;
+  questionText: string;
+  answerText: string;
+  savedAt: string;
+}
+
+export interface HrAnswerInput {
+  categoryId: string;
+  questionText: string;
+  answerText: string;
+}
+
 export interface MockSessionInput {
   role: string;
   roundType: string;

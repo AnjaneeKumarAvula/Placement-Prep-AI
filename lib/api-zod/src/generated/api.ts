@@ -134,6 +134,29 @@ export const SaveMockSessionBody = zod.object({
 
 
 /**
+ * @summary Get all saved HR interview answers for the current user
+ */
+export const GetHrAnswersResponseItem = zod.object({
+  "id": zod.number(),
+  "categoryId": zod.string(),
+  "questionText": zod.string(),
+  "answerText": zod.string(),
+  "savedAt": zod.string()
+})
+export const GetHrAnswersResponse = zod.array(GetHrAnswersResponseItem)
+
+
+/**
+ * @summary Save (upsert) an HR interview answer
+ */
+export const SaveHrAnswerBody = zod.object({
+  "categoryId": zod.string(),
+  "questionText": zod.string(),
+  "answerText": zod.string()
+})
+
+
+/**
  * @summary Get a summary of user progress stats
  */
 export const GetProgressSummaryResponse = zod.object({

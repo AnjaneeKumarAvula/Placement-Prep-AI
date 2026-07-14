@@ -1,173 +1,241 @@
 import { Layout } from "@/components/layout/Layout";
-import { useQuizHistory } from "@/lib/storage";
+import { useProgressData } from "@/lib/useProgressData";
 import { useMemo } from "react";
 import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  RadarChart,
-  PolarGrid,
-  PolarAngleAxis,
-  PolarRadiusAxis,
-  Radar
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
+  RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, LineChart, Line,
 } from "recharts";
 import { motion } from "framer-motion";
+import { Loader2, BarChart2 } from "lucide-react";
+import { javascriptCourse } from "@/lib/courses/javascript-course";
+import { reactCourse } from "@/lib/courses/react-course";
+import { dsaCourse } from "@/lib/courses/dsa-course";
+import { dbmsCourse } from "@/lib/courses/dbms-course";
+import { osCourse } from "@/lib/courses/os-course";
+import { cnCourse } from "@/lib/courses/cn-course";
+import { sqlCourse } from "@/lib/courses/sql-course";
+import type { Course } from "@/lib/courses/types";
+
+const allCourses: Course[] = [
+  javascriptCourse, reactCourse, dsaCourse, dbmsCourse, osCourse, cnCourse, sqlCourse,
+];
+
+const courseShortNames: Record<string, string> = {
+  javascript: "JS", react: "React", dsa: "DSA",
+  dbms: "DBMS", os: "OS", cn: "CN", sql: "SQL",
+};
 
 export default function Analytics() {
-  const [quizHistory] = useQuizHistory();
+  const { quizScores, mockSessions, topics, summary, loading } = useProgressData();
 
-  const { chartData, radarData, strongAreas, weakAreas } = useMemo(() => {
-    // Process history for bar chart (last 10 sessions)
-    const recentHistory = [...quizHistory].slice(-10).map((h, i) => ({
-      name: `S${i + 1}`,
-      score: Math.round((h.score / h.total) * 100),
-      category: h.category,
-      date: new Date(h.date).toLocaleDateString()
+  const { recentScores, radarData, strongAreas, weakAreas, courseProgress, trendData } = useMemo(() => {
+    // Last 10 quiz sessions — bar chart
+    const sorted = [...quizScores].sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
+    const recentScores = sorted.slice(-10).map((q, i) => ({
+      name: `Q${i + 1}`,
+      score: Math.round((q.score / q.total) * 100),
+      course: courseShortNames[q.courseId] ?? q.courseId,
     }));
 
-    // Process history for radar chart and strengths/weaknesses
-    const categoryStats: Record<string, { totalScore: number, maxScore: number, attempts: number }> = {};
-    
-    quizHistory.forEach(h => {
-      // Extract base category (e.g., "Aptitude - Quantitative" -> "Quantitative")
-      let cat = h.category;
-      if (cat.includes(' - ')) {
-        cat = cat.split(' - ')[1];
-      } else if (cat.startsWith('Aptitude') || cat.startsWith('JavaScript') || cat.startsWith('Technical')) {
-         cat = cat.replace(/(Aptitude|JavaScript|Technical) - /, '');
-      }
-
-      if (!categoryStats[cat]) {
-        categoryStats[cat] = { totalScore: 0, maxScore: 0, attempts: 0 };
-      }
-      categoryStats[cat].totalScore += h.score;
-      categoryStats[cat].maxScore += h.total;
-      categoryStats[cat].attempts += 1;
+    // Per-course avg for radar
+    const courseStats: Record<string, { total: number; max: number }> = {};
+    quizScores.forEach((q) => {
+      const key = courseShortNames[q.courseId] ?? q.courseId;
+      if (!courseStats[key]) courseStats[key] = { total: 0, max: 0 };
+      courseStats[key].total += q.score;
+      courseStats[key].max += q.total;
     });
-
-    const processedRadarData = Object.entries(categoryStats).map(([subject, stats]) => ({
+    const radarData = Object.entries(courseStats).map(([subject, s]) => ({
       subject,
-      score: Math.round((stats.totalScore / stats.maxScore) * 100),
-      fullMark: 100
+      score: s.max > 0 ? Math.round((s.total / s.max) * 100) : 0,
+      fullMark: 100,
     }));
 
-    // Identify strong and weak areas based on average score > 80% or < 60%
-    const strong: string[] = [];
-    const weak: string[] = [];
-    
-    processedRadarData.forEach(d => {
-      if (d.score >= 80) strong.push(`${d.subject} (${d.score}%)`);
-      else if (d.score < 60) weak.push(`${d.subject} (${d.score}%)`);
+    const strongAreas = radarData.filter((d) => d.score >= 80).map((d) => `${d.subject} (${d.score}%)`);
+    const weakAreas = radarData.filter((d) => d.score < 60 && d.score > 0).map((d) => `${d.subject} (${d.score}%)`);
+
+    // Per-course completion progress
+    const courseProgress = allCourses.map((course) => {
+      const done = topics.filter((t) => t.courseId === course.id).length;
+      const pct = Math.round((done / course.topics.length) * 100);
+      return {
+        name: courseShortNames[course.id] ?? course.id,
+        completed: done,
+        total: course.topics.length,
+        pct,
+      };
     });
 
-    return { 
-      chartData: recentHistory, 
-      radarData: processedRadarData,
-      strongAreas: strong,
-      weakAreas: weak
-    };
-  }, [quizHistory]);
+    // Mock interview trend
+    const sortedSessions = [...mockSessions]
+      .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
+      .slice(-8)
+      .map((s, i) => ({
+        name: `M${i + 1}`,
+        score: Math.round((s.score / s.total) * 100),
+        role: s.role.split(" ")[0],
+      }));
+
+    return { recentScores, radarData, strongAreas, weakAreas, courseProgress, trendData: sortedSessions };
+  }, [quizScores, mockSessions, topics]);
+
+  const hasData = quizScores.length > 0 || topics.length > 0 || mockSessions.length > 0;
 
   return (
     <Layout>
-      <motion.div className="flex flex-col gap-6 max-w-6xl mx-auto animate-fade-up">
-        <motion.div 
-          initial={{ opacity: 0, y: -16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
-        >
-          <h1 className="text-3xl font-bold tracking-tight text-foreground gradient-text inline-block">Progress Analytics</h1>
-          <p className="text-muted-foreground mt-2 text-lg">Track your improvement across different subjects over time.</p>
-        </motion.div>
+      <motion.div className="flex flex-col gap-6 max-w-6xl mx-auto pb-10"
+        initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
 
-        {quizHistory.length === 0 ? (
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight gradient-text inline-block">Progress Analytics</h1>
+          <p className="text-muted-foreground mt-1">Track improvement across courses, quizzes, and mock interviews.</p>
+        </div>
+
+        {/* Summary stats */}
+        {summary && (
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+            {[
+              { label: "Topics Done", value: summary.topicsCompleted },
+              { label: "Quizzes Taken", value: summary.quizzesTaken },
+              { label: "Quiz Avg", value: `${summary.avgQuizScore}%` },
+              { label: "Mock Sessions", value: summary.mockSessionsCompleted },
+              { label: "Mock Avg", value: `${summary.avgMockScore}%` },
+              { label: "Study Time", value: `${Math.floor(summary.studyMinutes / 60)}h ${summary.studyMinutes % 60}m` },
+            ].map(({ label, value }) => (
+              <div key={label} className="glass-card rounded-xl p-3 text-center">
+                <p className="text-xl font-bold">{value}</p>
+                <p className="text-xs text-muted-foreground mt-0.5">{label}</p>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {loading ? (
+          <div className="flex justify-center py-20">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          </div>
+        ) : !hasData ? (
           <div className="mt-8 glass-card border-dashed bg-muted/10 rounded-2xl p-6">
             <div className="flex flex-col items-center justify-center py-20 text-center">
               <div className="h-16 w-16 rounded-2xl bg-primary/10 flex items-center justify-center mb-6">
-                <BarChart className="h-8 w-8 text-primary" />
+                <BarChart2 className="h-8 w-8 text-primary" />
               </div>
-              <h3 className="text-xl font-semibold mb-2 text-foreground">No data yet</h3>
+              <h3 className="text-xl font-semibold mb-2">No data yet</h3>
               <p className="text-muted-foreground max-w-md">
-                Complete a few quizzes in Aptitude, JavaScript, or Technical sections to see your analytics here.
+                Complete course topics, take quizzes, or run mock interviews to see your analytics here.
               </p>
             </div>
           </div>
         ) : (
           <>
-            <div className="grid md:grid-cols-2 gap-6 mt-4">
-              <div className="glass-card rounded-2xl p-6">
-                <div className="mb-6">
-                  <h3 className="text-xl font-semibold">Recent Session Scores (%)</h3>
-                  <p className="text-sm text-muted-foreground mt-1">Your performance in the last 10 quizzes.</p>
+            {/* Charts row 1 */}
+            <div className="grid md:grid-cols-2 gap-6">
+              {recentScores.length > 0 && (
+                <div className="glass-card rounded-2xl p-6">
+                  <h3 className="text-lg font-semibold mb-1">Recent Quiz Scores</h3>
+                  <p className="text-sm text-muted-foreground mb-4">Last {recentScores.length} quiz attempts.</p>
+                  <div className="h-[260px]">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={recentScores} margin={{ top: 10, right: 10, left: -10, bottom: 5 }}>
+                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" opacity={0.5} />
+                        <XAxis dataKey="name" stroke="hsl(var(--muted-foreground))" fontSize={11} tickLine={false} axisLine={false} />
+                        <YAxis stroke="hsl(var(--muted-foreground))" fontSize={11} tickLine={false} axisLine={false} tickFormatter={(v) => `${v}%`} domain={[0, 100]} />
+                        <Tooltip contentStyle={{ backgroundColor: "hsl(var(--card))", borderColor: "hsl(var(--border))", borderRadius: "12px" }}
+                          formatter={(v: number) => [`${v}%`, "Score"]} />
+                        <Bar dataKey="score" fill="hsl(var(--primary))" radius={[6, 6, 0, 0]} maxBarSize={48} />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
                 </div>
-                <div className="h-[300px] w-full">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={chartData} margin={{ top: 20, right: 30, left: 0, bottom: 5 }}>
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" opacity={0.5} />
-                      <XAxis dataKey="name" stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} />
-                      <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `${value}%`} />
-                      <Tooltip 
-                        cursor={{ fill: 'hsl(var(--muted))', opacity: 0.4 }}
-                        contentStyle={{ backgroundColor: 'hsl(var(--card))', borderColor: 'hsl(var(--border))', borderRadius: '12px', boxShadow: '0 4px 20px rgba(0,0,0,0.1)' }}
-                      />
-                      <Bar dataKey="score" fill="hsl(var(--primary))" radius={[6, 6, 0, 0]} maxBarSize={50} />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-              </div>
+              )}
 
-              <div className="glass-card rounded-2xl p-6">
-                <div className="mb-6">
-                  <h3 className="text-xl font-semibold">Skills Radar</h3>
-                  <p className="text-sm text-muted-foreground mt-1">Visual breakdown of your strengths by category.</p>
+              {radarData.length > 0 && (
+                <div className="glass-card rounded-2xl p-6">
+                  <h3 className="text-lg font-semibold mb-1">Skills Radar</h3>
+                  <p className="text-sm text-muted-foreground mb-4">Average score by course.</p>
+                  <div className="h-[260px]">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <RadarChart cx="50%" cy="50%" outerRadius="70%" data={radarData}>
+                        <PolarGrid stroke="hsl(var(--border))" opacity={0.5} />
+                        <PolarAngleAxis dataKey="subject" tick={{ fill: "hsl(var(--foreground))", fontSize: 12, fontWeight: 500 }} />
+                        <PolarRadiusAxis angle={30} domain={[0, 100]} tick={false} axisLine={false} />
+                        <Radar name="Score" dataKey="score" stroke="hsl(var(--primary))" fill="hsl(var(--primary))" fillOpacity={0.4} />
+                        <Tooltip contentStyle={{ backgroundColor: "hsl(var(--card))", borderColor: "hsl(var(--border))", borderRadius: "12px" }}
+                          formatter={(v: number) => [`${v}%`, "Avg Score"]} />
+                      </RadarChart>
+                    </ResponsiveContainer>
+                  </div>
                 </div>
-                <div className="h-[300px] w-full">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <RadarChart cx="50%" cy="50%" outerRadius="70%" data={radarData}>
-                      <PolarGrid stroke="hsl(var(--border))" opacity={0.5} />
-                      <PolarAngleAxis dataKey="subject" tick={{ fill: 'hsl(var(--foreground))', fontSize: 12, fontWeight: 500 }} />
-                      <PolarRadiusAxis angle={30} domain={[0, 100]} tick={false} axisLine={false} />
-                      <Radar name="Score" dataKey="score" stroke="hsl(var(--primary))" fill="hsl(var(--primary))" fillOpacity={0.4} />
-                      <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', borderColor: 'hsl(var(--border))', borderRadius: '12px' }} />
-                    </RadarChart>
-                  </ResponsiveContainer>
-                </div>
-              </div>
+              )}
             </div>
 
+            {/* Course completion + Mock trend */}
             <div className="grid md:grid-cols-2 gap-6">
-              <div className="glass-card rounded-2xl p-6 bg-emerald-500/5 dark:bg-emerald-900/10 border-emerald-500/20">
-                <div className="mb-4">
-                  <h3 className="text-lg font-semibold text-emerald-700 dark:text-emerald-400">Strong Areas (≥ 80%)</h3>
-                </div>
-                <div>
-                  {strongAreas.length > 0 ? (
-                    <ul className="list-disc list-inside space-y-2 text-foreground font-medium">
-                      {strongAreas.map((area, i) => <li key={i}>{area}</li>)}
-                    </ul>
-                  ) : (
-                    <p className="text-muted-foreground text-sm">Keep practicing! You'll get there.</p>
-                  )}
+              <div className="glass-card rounded-2xl p-6">
+                <h3 className="text-lg font-semibold mb-4">Course Completion</h3>
+                <div className="space-y-3">
+                  {courseProgress.map(({ name, completed, total, pct }) => (
+                    <div key={name}>
+                      <div className="flex justify-between text-sm mb-1">
+                        <span className="font-medium">{name}</span>
+                        <span className="text-muted-foreground">{completed}/{total} · {pct}%</span>
+                      </div>
+                      <div className="h-2 bg-muted rounded-full overflow-hidden">
+                        <div className="h-full bg-primary rounded-full transition-all duration-700"
+                          style={{ width: `${pct}%` }} />
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
 
-              <div className="glass-card rounded-2xl p-6 bg-rose-500/5 dark:bg-rose-900/10 border-rose-500/20">
-                <div className="mb-4">
-                  <h3 className="text-lg font-semibold text-rose-700 dark:text-rose-400">Needs Improvement (&lt; 60%)</h3>
+              {trendData.length > 0 ? (
+                <div className="glass-card rounded-2xl p-6">
+                  <h3 className="text-lg font-semibold mb-1">Mock Interview Trend</h3>
+                  <p className="text-sm text-muted-foreground mb-4">Score progression over sessions.</p>
+                  <div className="h-[220px]">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <LineChart data={trendData} margin={{ top: 10, right: 10, left: -10, bottom: 5 }}>
+                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" opacity={0.5} />
+                        <XAxis dataKey="name" stroke="hsl(var(--muted-foreground))" fontSize={11} tickLine={false} axisLine={false} />
+                        <YAxis stroke="hsl(var(--muted-foreground))" fontSize={11} tickLine={false} axisLine={false} domain={[0, 100]} />
+                        <Tooltip contentStyle={{ backgroundColor: "hsl(var(--card))", borderColor: "hsl(var(--border))", borderRadius: "12px" }}
+                          formatter={(v: number) => [`${v}%`, "Score"]} />
+                        <Line type="monotone" dataKey="score" stroke="hsl(var(--primary))" strokeWidth={2.5} dot={{ fill: "hsl(var(--primary))", r: 4 }} />
+                      </LineChart>
+                    </ResponsiveContainer>
+                  </div>
                 </div>
-                <div>
-                  {weakAreas.length > 0 ? (
-                    <ul className="list-disc list-inside space-y-2 text-foreground font-medium">
-                      {weakAreas.map((area, i) => <li key={i}>{area}</li>)}
-                    </ul>
-                  ) : (
-                    <p className="text-muted-foreground text-sm">Great job! You don't have any major weak areas right now.</p>
-                  )}
+              ) : (
+                <div className="glass-card rounded-2xl p-6 flex items-center justify-center">
+                  <div className="text-center">
+                    <p className="text-muted-foreground text-sm">Complete mock interviews to see your trend.</p>
+                  </div>
                 </div>
+              )}
+            </div>
+
+            {/* Strong / Weak areas */}
+            <div className="grid md:grid-cols-2 gap-6">
+              <div className="glass-card rounded-2xl p-6 bg-emerald-500/5 border-emerald-500/20">
+                <h3 className="text-lg font-semibold text-emerald-700 dark:text-emerald-400 mb-3">Strong Areas ≥ 80%</h3>
+                {strongAreas.length > 0 ? (
+                  <ul className="list-disc list-inside space-y-2 text-sm font-medium">
+                    {strongAreas.map((a, i) => <li key={i}>{a}</li>)}
+                  </ul>
+                ) : (
+                  <p className="text-muted-foreground text-sm">Keep practicing! You'll get there.</p>
+                )}
+              </div>
+              <div className="glass-card rounded-2xl p-6 bg-rose-500/5 border-rose-500/20">
+                <h3 className="text-lg font-semibold text-rose-700 dark:text-rose-400 mb-3">Needs Improvement &lt; 60%</h3>
+                {weakAreas.length > 0 ? (
+                  <ul className="list-disc list-inside space-y-2 text-sm font-medium">
+                    {weakAreas.map((a, i) => <li key={i}>{a}</li>)}
+                  </ul>
+                ) : (
+                  <p className="text-muted-foreground text-sm">Great job! No major weak areas right now.</p>
+                )}
               </div>
             </div>
           </>

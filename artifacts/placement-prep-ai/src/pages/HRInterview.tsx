@@ -5,6 +5,7 @@ import type { HRCategory } from "@/lib/questions/hr";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useHrAnswers } from "@/lib/storage";
+import { apiSaveHrAnswer } from "@/lib/progressApi";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import {
@@ -143,8 +144,12 @@ export default function HRInterview() {
           const draft = currentDraftRef.current;
           if (cat) {
             const qId = cat.questions[idx]?.id;
+            const qText = cat.questions[idx]?.question;
             if (qId && draft) {
               setAnswers((prev) => ({ ...prev, [qId]: draft }));
+              if (qText && draft.trim()) {
+                apiSaveHrAnswer(cat.id, qText, draft.trim()).catch(() => {});
+              }
             }
             setTimesUpMsg(true);
             setTimeout(() => {
@@ -192,7 +197,11 @@ export default function HRInterview() {
   const handleSave = () => {
     if (!selectedCategory) return;
     saveDraft(selectedCategory, currentIndex, currentDraft);
-    toast({ title: "Answer saved", description: "Saved to local storage." });
+    const question = selectedCategory.questions[currentIndex];
+    if (question && currentDraft.trim()) {
+      apiSaveHrAnswer(selectedCategory.id, question.question, currentDraft.trim()).catch(() => {});
+    }
+    toast({ title: "Answer saved", description: "Saved to your profile." });
   };
 
   // ─── Navigate ────────────────────────────────────────────────────────────

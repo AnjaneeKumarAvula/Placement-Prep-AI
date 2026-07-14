@@ -252,6 +252,50 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
+  /progress/hr-answers:
+    get:
+      operationId: getHrAnswers
+      tags: [progress]
+      summary: Get all saved HR interview answers for the current user
+      responses:
+        "200":
+          description: List of HR answers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/HrAnswerRecord"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    post:
+      operationId: saveHrAnswer
+      tags: [progress]
+      summary: Save (upsert) an HR interview answer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HrAnswerInput"
+      responses:
+        "201":
+          description: Answer saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HrAnswerRecord"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
   /progress/summary:
     get:
       operationId: getProgressSummary
@@ -398,6 +442,32 @@ components:
         total:
           type: integer
         createdAt:
+          type: string
+
+    HrAnswerRecord:
+      type: object
+      required: [id, categoryId, questionText, answerText, savedAt]
+      properties:
+        id:
+          type: integer
+        categoryId:
+          type: string
+        questionText:
+          type: string
+        answerText:
+          type: string
+        savedAt:
+          type: string
+
+    HrAnswerInput:
+      type: object
+      required: [categoryId, questionText, answerText]
+      properties:
+        categoryId:
+          type: string
+        questionText:
+          type: string
+        answerText:
           type: string
 
     MockSessionInput:

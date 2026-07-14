@@ -1,0 +1,129 @@
+import { useState, useEffect, useCallback } from "react";
+import { useAuth } from "@/lib/AuthContext";
+import {
+  apiGetProgressSummary,
+  apiGetProgress,
+  apiGetQuizScores,
+  apiGetMockSessions,
+  apiGetHrAnswers,
+} from "@/lib/progressApi";
+
+export interface ProgressSummary {
+  topicsCompleted: number;
+  quizzesTaken: number;
+  avgQuizScore: number;
+  mockSessionsCompleted: number;
+  avgMockScore: number;
+  studyMinutes: number;
+}
+
+export interface TopicRecord {
+  courseId: string;
+  topicId: string;
+}
+
+export interface QuizScoreRecord {
+  id: number;
+  courseId: string;
+  topicId: string;
+  score: number;
+  total: number;
+  createdAt: string;
+}
+
+export interface MockSessionRecord {
+  id: number;
+  role: string;
+  roundType: string;
+  score: number;
+  total: number;
+  createdAt: string;
+}
+
+export interface HrAnswerRecord {
+  id: number;
+  categoryId: string;
+  questionText: string;
+  answerText: string;
+  savedAt: string;
+}
+
+interface ProgressData {
+  summary: ProgressSummary | null;
+  topics: TopicRecord[];
+  quizScores: QuizScoreRecord[];
+  mockSessions: MockSessionRecord[];
+  hrAnswers: HrAnswerRecord[];
+  loading: boolean;
+}
+
+export function useProgressData(): ProgressData & { reload: () => void } {
+  const { user } = useAuth();
+  const [loading, setLoading] = useState(true);
+  const [summary, setSummary] = useState<ProgressSummary | null>(null);
+  const [topics, setTopics] = useState<TopicRecord[]>([]);
+  const [quizScores, setQuizScores] = useState<QuizScoreRecord[]>([]);
+  const [mockSessions, setMockSessions] = useState<MockSessionRecord[]>([]);
+  const [hrAnswers, setHrAnswers] = useState<HrAnswerRecord[]>([]);
+
+  const reload = useCallback(async () => {
+    if (!user) return;
+    setLoading(true);
+    try {
+      const [s, t, q, m, h] = await Promise.all([
+        apiGetProgressSummary(),
+        apiGetProgress(),
+        apiGetQuizScores(),
+        apiGetMockSessions(),
+        apiGetHrAnswers(),
+      ]);
+      setSummary(s);
+      setTopics(t);
+      setQuizScores(q);
+      setMockSessions(m);
+      setHrAnswers(h);
+    } catch {
+      // fail silently — UI handles empty state
+    } finally {
+      setLoading(false);
+    }
+  }, [user]);
+
+  useEffect(() => {
+    if (user) reload();
+  }, [user, reload]);
+
+  return { summary, topics, quizScores, mockSessions, hrAnswers, loading, reload };
+}
+
+/** Compute per-course stats from raw topic + score records */
+export function useCourseProgressStats(
+  topics: TopicRecord[],
+  quizScores: QuizScoreRecord[],
+  courseId: string,
+  allTopicIds: string[]
+): {
+  completedTopics: Set<string>;
+  bestScores: Record<string, number>;
+  completedCount: number;
+  totalCount: number;
+  pct: number;
+} {
+  const completedTopics = new Set(
+    topics.filter((t) => t.courseId === courseId).map((t) => t.topicId)
+  );
+
+  const bestScores: Record<string, number> = {};
+  quizScores
+    .filter((s) => s.courseId === courseId)
+    .forEach((s) => {
+      const pct = Math.round((s.score / s.total) * 100);
+      bestScores[s.topicId] = Math.max(bestScores[s.topicId] ?? 0, pct);
+    });
+
+  const completedCount = completedTopics.size;
+  const totalCount = allTopicIds.length;
+  const pct = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
+
+  return { completedTopics, bestScores, completedCount, totalCount, pct };
+}

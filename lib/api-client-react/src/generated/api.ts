@@ -23,6 +23,8 @@ import type {
   AuthUser,
   ErrorResponse,
   HealthStatus,
+  HrAnswerInput,
+  HrAnswerRecord,
   LoginInput,
   MockSessionInput,
   MockSessionRecord,
@@ -855,6 +857,154 @@ export const useSaveMockSession = <TError = ErrorType<ErrorResponse>,
         TContext
       > => {
       return useMutation(getSaveMockSessionMutationOptions(options));
+    }
+
+export const getGetHrAnswersUrl = () => {
+
+
+
+
+  return `/api/progress/hr-answers`
+}
+
+/**
+ * @summary Get all saved HR interview answers for the current user
+ */
+export const getHrAnswers = async ( options?: RequestInit): Promise<HrAnswerRecord[]> => {
+
+  return customFetch<HrAnswerRecord[]>(getGetHrAnswersUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetHrAnswersQueryKey = () => {
+    return [
+    `/api/progress/hr-answers`
+    ] as const;
+    }
+
+
+export const getGetHrAnswersQueryOptions = <TData = Awaited<ReturnType<typeof getHrAnswers>>, TError = ErrorType<ErrorResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getHrAnswers>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetHrAnswersQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getHrAnswers>>> = ({ signal }) => getHrAnswers({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getHrAnswers>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetHrAnswersQueryResult = NonNullable<Awaited<ReturnType<typeof getHrAnswers>>>
+export type GetHrAnswersQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary Get all saved HR interview answers for the current user
+ */
+
+export function useGetHrAnswers<TData = Awaited<ReturnType<typeof getHrAnswers>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getHrAnswers>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetHrAnswersQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getSaveHrAnswerUrl = () => {
+
+
+
+
+  return `/api/progress/hr-answers`
+}
+
+/**
+ * @summary Save (upsert) an HR interview answer
+ */
+export const saveHrAnswer = async (hrAnswerInput: HrAnswerInput, options?: RequestInit): Promise<HrAnswerRecord> => {
+
+  return customFetch<HrAnswerRecord>(getSaveHrAnswerUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      hrAnswerInput,)
+  }
+);}
+
+
+
+
+export const getSaveHrAnswerMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveHrAnswer>>, TError,{data: BodyType<HrAnswerInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveHrAnswer>>, TError,{data: BodyType<HrAnswerInput>}, TContext> => {
+
+const mutationKey = ['saveHrAnswer'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveHrAnswer>>, {data: BodyType<HrAnswerInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  saveHrAnswer(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveHrAnswerMutationResult = NonNullable<Awaited<ReturnType<typeof saveHrAnswer>>>
+    export type SaveHrAnswerMutationBody = BodyType<HrAnswerInput>
+    export type SaveHrAnswerMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Save (upsert) an HR interview answer
+ */
+export const useSaveHrAnswer = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveHrAnswer>>, TError,{data: BodyType<HrAnswerInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof saveHrAnswer>>,
+        TError,
+        {data: BodyType<HrAnswerInput>},
+        TContext
+      > => {
+      return useMutation(getSaveHrAnswerMutationOptions(options));
     }
 
 export const getGetProgressSummaryUrl = () => {

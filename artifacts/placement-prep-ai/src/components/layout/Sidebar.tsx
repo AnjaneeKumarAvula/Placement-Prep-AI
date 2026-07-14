@@ -32,6 +32,7 @@ const navItems = [
   { href: "/company-prep", label: "Company Prep", icon: Building2 },
   { href: "/resume", label: "Resume Builder", icon: FileText },
   { href: "/analytics", label: "Analytics", icon: LineChart },
+  { href: "/profile", label: "My Profile", icon: User },
 ];
 
 export function Sidebar() {

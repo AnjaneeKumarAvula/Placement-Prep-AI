@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { hrCategories } from "@/lib/questions/hr";
 import { cn } from "@/lib/utils";
+import { apiSaveMockSession } from "@/lib/progressApi";
 import {
   Play, Timer, ChevronRight, CheckCircle2, Trophy, RotateCcw,
   User, Code2, Shuffle, ArrowLeft, Zap, Star, TrendingUp,
@@ -195,6 +196,19 @@ export default function MockInterview() {
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const currentQ = questions[currentIdx];
+  const dbSavedRef = useRef(false);
+
+  // Save session to DB when interview ends
+  useEffect(() => {
+    if (phase === "results" && records.length > 0 && !dbSavedRef.current) {
+      dbSavedRef.current = true;
+      const { score } = calculateScore(records);
+      apiSaveMockSession(role, roundType, score, 100).catch(() => {});
+    }
+    if (phase === "setup") {
+      dbSavedRef.current = false;
+    }
+  }, [phase, records, role, roundType]);
 
   const saveAndAdvance = useCallback((skipped = false) => {
     const timeSpent = ROUND_DURATION - timeLeft;

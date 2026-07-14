@@ -18,6 +18,7 @@ import CompanyPrep from "@/pages/CompanyPrep";
 import MockInterview from "@/pages/MockInterview";
 import Login from "@/pages/Login";
 import Signup from "@/pages/Signup";
+import Profile from "@/pages/Profile";
 import { Loader2 } from "lucide-react";
 
 function ProtectedRoute({ component: Component }: { component: React.ComponentType }) {
@@ -62,6 +63,7 @@ function Router() {
       <Route path="/company-prep" component={() => <ProtectedRoute component={CompanyPrep} />} />
       <Route path="/resume" component={() => <ProtectedRoute component={ResumeBuilder} />} />
       <Route path="/analytics" component={() => <ProtectedRoute component={Analytics} />} />
+      <Route path="/profile" component={() => <ProtectedRoute component={Profile} />} />
       <Route component={NotFound} />
     </Switch>
   );
