@@ -3,7 +3,6 @@ import { cn } from "@/lib/utils";
 import { 
   LayoutDashboard, 
   BrainCircuit, 
-  Code2, 
   Users, 
   TerminalSquare, 
   FileText, 
@@ -14,9 +13,14 @@ import {
   BookOpen,
   Building2,
   Mic2,
+  LogOut,
+  User,
+  ChevronDown,
 } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useStreak } from "@/lib/storage";
+import { useAuth } from "@/lib/AuthContext";
+import { useState } from "react";
 
 const navItems = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
@@ -34,6 +38,8 @@ export function Sidebar() {
   const [location] = useLocation();
   const { theme, setTheme } = useTheme();
   const streak = useStreak();
+  const { user, logout } = useAuth();
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
 
   return (
     <div className="glass-sidebar flex h-screen w-64 flex-col hidden md:flex">
@@ -47,8 +53,40 @@ export function Sidebar() {
         </div>
       </div>
 
+      {/* User info */}
+      {user && (
+        <div className="px-3 pt-3">
+          <button
+            onClick={() => setUserMenuOpen(!userMenuOpen)}
+            className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-sidebar-accent/60 transition-all duration-200"
+          >
+            <div className="h-8 w-8 rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center flex-shrink-0">
+              <span className="text-xs font-bold text-primary">
+                {user.name.charAt(0).toUpperCase()}
+              </span>
+            </div>
+            <div className="flex-1 text-left min-w-0">
+              <p className="text-sm font-semibold truncate">{user.name}</p>
+              <p className="text-xs text-muted-foreground truncate">{user.email}</p>
+            </div>
+            <ChevronDown style={{ width: 14, height: 14 }} className={cn("text-muted-foreground transition-transform", userMenuOpen && "rotate-180")} />
+          </button>
+          {userMenuOpen && (
+            <div className="mt-1 mx-1">
+              <button
+                onClick={() => { setUserMenuOpen(false); logout(); }}
+                className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-red-500 hover:bg-red-500/10 transition-all duration-200"
+              >
+                <LogOut style={{ width: 14, height: 14 }} />
+                Sign out
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Nav */}
-      <div className="flex-1 overflow-y-auto py-4">
+      <div className="flex-1 overflow-y-auto py-3">
         <nav className="space-y-1 px-3">
           {navItems.map((item, index) => {
             const Icon = item.icon;
@@ -58,7 +96,7 @@ export function Sidebar() {
               <div
                 key={item.href}
                 className="animate-fade-up"
-                style={{ animationDelay: `${index * 50}ms`, animationFillMode: 'both' }}
+                style={{ animationDelay: `${index * 40}ms`, animationFillMode: 'both' }}
               >
                 <Link href={item.href}>
                   <div 
@@ -68,7 +106,6 @@ export function Sidebar() {
                         ? "nav-active" 
                         : "text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent/60"
                     )}
-                    data-testid={`nav-link-${item.label.toLowerCase().replace(/\s+/g, '-')}`}
                   >
                     <Icon
                       className={cn("mr-3 flex-shrink-0 transition-colors", isActive ? "text-primary" : "")}
@@ -99,7 +136,6 @@ export function Sidebar() {
         <button
           onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
           className="flex w-full items-center px-3 py-2.5 text-sm font-medium rounded-xl text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent/60 transition-all duration-200"
-          data-testid="button-theme-toggle"
         >
           {theme === "dark" ? (
             <>

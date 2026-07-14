@@ -10,6 +10,11 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication operations
+  - name: progress
+    description: User progress tracking
+
 paths:
   /healthz:
     get:
@@ -24,6 +29,248 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/signup:
+    post:
+      operationId: signup
+      tags: [auth]
+      summary: Create a new account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SignupInput"
+      responses:
+        "201":
+          description: Account created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Email already in use
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login with email and password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout the current user
+      responses:
+        "204":
+          description: Logged out
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get the current authenticated user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /progress/topics:
+    get:
+      operationId: getProgress
+      tags: [progress]
+      summary: Get all completed topics for the current user
+      responses:
+        "200":
+          description: List of completed topic records
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProgressRecord"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    post:
+      operationId: markTopicComplete
+      tags: [progress]
+      summary: Mark a topic as completed
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TopicInput"
+      responses:
+        "201":
+          description: Topic marked complete
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProgressRecord"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /progress/quiz-scores:
+    get:
+      operationId: getQuizScores
+      tags: [progress]
+      summary: Get all quiz scores for the current user
+      responses:
+        "200":
+          description: List of quiz scores
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/QuizScoreRecord"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    post:
+      operationId: saveQuizScore
+      tags: [progress]
+      summary: Save a quiz score
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QuizScoreInput"
+      responses:
+        "201":
+          description: Score saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuizScoreRecord"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /progress/mock-sessions:
+    get:
+      operationId: getMockSessions
+      tags: [progress]
+      summary: Get all mock interview sessions for the current user
+      responses:
+        "200":
+          description: List of mock interview sessions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MockSessionRecord"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    post:
+      operationId: saveMockSession
+      tags: [progress]
+      summary: Save a mock interview session result
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MockSessionInput"
+      responses:
+        "201":
+          description: Session saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MockSessionRecord"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /progress/summary:
+    get:
+      operationId: getProgressSummary
+      tags: [progress]
+      summary: Get a summary of user progress stats
+      responses:
+        "200":
+          description: Progress summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProgressSummary"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +281,151 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+
+    AuthUser:
+      type: object
+      required: [id, email, name, createdAt]
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        name:
+          type: string
+        createdAt:
+          type: string
+
+    SignupInput:
+      type: object
+      required: [email, name, password]
+      properties:
+        email:
+          type: string
+          format: email
+        name:
+          type: string
+          minLength: 1
+        password:
+          type: string
+          minLength: 6
+
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+
+    ProgressRecord:
+      type: object
+      required: [id, userId, courseId, topicId, completedAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        courseId:
+          type: string
+        topicId:
+          type: string
+        completedAt:
+          type: string
+
+    TopicInput:
+      type: object
+      required: [courseId, topicId]
+      properties:
+        courseId:
+          type: string
+        topicId:
+          type: string
+
+    QuizScoreRecord:
+      type: object
+      required: [id, userId, courseId, topicId, score, total, createdAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        courseId:
+          type: string
+        topicId:
+          type: string
+        score:
+          type: integer
+        total:
+          type: integer
+        createdAt:
+          type: string
+
+    QuizScoreInput:
+      type: object
+      required: [courseId, topicId, score, total]
+      properties:
+        courseId:
+          type: string
+        topicId:
+          type: string
+        score:
+          type: integer
+        total:
+          type: integer
+
+    MockSessionRecord:
+      type: object
+      required: [id, userId, role, roundType, score, total, createdAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        role:
+          type: string
+        roundType:
+          type: string
+        score:
+          type: integer
+        total:
+          type: integer
+        createdAt:
+          type: string
+
+    MockSessionInput:
+      type: object
+      required: [role, roundType, score, total]
+      properties:
+        role:
+          type: string
+        roundType:
+          type: string
+        score:
+          type: integer
+        total:
+          type: integer
+
+    ProgressSummary:
+      type: object
+      required: [topicsCompleted, quizzesTaken, avgQuizScore, mockSessionsCompleted, avgMockScore, studyMinutes]
+      properties:
+        topicsCompleted:
+          type: integer
+        quizzesTaken:
+          type: integer
+        avgQuizScore:
+          type: number
+        mockSessionsCompleted:
+          type: integer
+        avgMockScore:
+          type: number
+        studyMinutes:
+          type: integer
