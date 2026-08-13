@@ -10,6 +10,7 @@ export interface AuthUser {
 interface AuthContextValue {
   user: AuthUser | null;
   loading: boolean;
+  loggingOut: boolean;
   login: (email: string, password: string) => Promise<void>;
   signup: (email: string, name: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
@@ -28,27 +29,50 @@ async function apiFetch(path: string, options?: RequestInit) {
   return res;
 }
 
+async function getErrorMessage(res: Response, fallback: string): Promise<string> {
+  try {
+    const data: unknown = await res.json();
+    if (
+      typeof data === "object" &&
+      data !== null &&
+      "error" in data &&
+      typeof data.error === "string"
+    ) {
+      return data.error;
+    }
+  } catch {
+    // The server may return an empty or non-JSON error response.
+  }
+  return fallback;
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loggingOut, setLoggingOut] = useState(false);
 
   useEffect(() => {
+    let active = true;
     apiFetch("/auth/me")
       .then(async (res) => {
-        if (res.ok) setUser(await res.json());
+        if (res.ok && active) setUser(await res.json());
       })
       .catch(() => {})
-      .finally(() => setLoading(false));
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const login = async (email: string, password: string) => {
     const res = await apiFetch("/auth/login", {
       method: "POST",
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ email: email.trim(), password }),
     });
     if (!res.ok) {
-      const data = await res.json();
-      throw new Error(data.error || "Login failed");
+      throw new Error(await getErrorMessage(res, "Login failed"));
     }
     setUser(await res.json());
   };
@@ -56,22 +80,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signup = async (email: string, name: string, password: string) => {
     const res = await apiFetch("/auth/signup", {
       method: "POST",
-      body: JSON.stringify({ email, name, password }),
+      body: JSON.stringify({ email: email.trim(), name: name.trim(), password }),
     });
     if (!res.ok) {
-      const data = await res.json();
-      throw new Error(data.error || "Signup failed");
+      throw new Error(await getErrorMessage(res, "Signup failed"));
     }
     setUser(await res.json());
   };
 
   const logout = async () => {
-    await apiFetch("/auth/logout", { method: "POST" });
-    setUser(null);
+    if (loggingOut) return;
+    setLoggingOut(true);
+    try {
+      const res = await apiFetch("/auth/logout", { method: "POST" });
+      if (!res.ok) {
+        throw new Error(await getErrorMessage(res, "Sign out failed"));
+      }
+      setUser(null);
+    } finally {
+      setLoggingOut(false);
+    }
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, signup, logout }}>
+    <AuthContext.Provider value={{ user, loading, loggingOut, login, signup, logout }}>
       {children}
     </AuthContext.Provider>
   );

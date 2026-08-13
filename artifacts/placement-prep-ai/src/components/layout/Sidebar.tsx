@@ -20,6 +20,7 @@ import {
 import { useTheme } from "next-themes";
 import { useStreak } from "@/lib/storage";
 import { useAuth } from "@/lib/AuthContext";
+import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
 
 const navItems = [
@@ -39,8 +40,21 @@ export function Sidebar() {
   const [location] = useLocation();
   const { theme, setTheme } = useTheme();
   const streak = useStreak();
-  const { user, logout } = useAuth();
+  const { user, logout, loggingOut } = useAuth();
+  const { toast } = useToast();
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+    } catch (error) {
+      toast({
+        title: "Sign out failed",
+        description: error instanceof Error ? error.message : "Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
 
   return (
     <div className="glass-sidebar flex h-screen w-64 flex-col hidden md:flex">
@@ -75,11 +89,12 @@ export function Sidebar() {
           {userMenuOpen && (
             <div className="mt-1 mx-1">
               <button
-                onClick={() => { setUserMenuOpen(false); logout(); }}
+                onClick={() => { setUserMenuOpen(false); void handleLogout(); }}
+                disabled={loggingOut}
                 className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-red-500 hover:bg-red-500/10 transition-all duration-200"
               >
-                <LogOut style={{ width: 14, height: 14 }} />
-                Sign out
+                <LogOut style={{ width: 14, height: 14 }} className={loggingOut ? "animate-pulse" : ""} />
+                {loggingOut ? "Signing out…" : "Sign out"}
               </button>
             </div>
           )}

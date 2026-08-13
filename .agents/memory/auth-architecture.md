@@ -18,3 +18,7 @@ description: How authentication is implemented in the placement-prep-ai app.
 **Why:** Session-based (not JWT) so logout is server-side, tokens don't need to be stored client-side, and works out of the box with the existing PostgreSQL DB.
 
 **How to apply:** To add new protected API routes, import `requireAuth` from `../middlewares/requireAuth`. To read userId in a route: `req.session.userId!` (already guaranteed non-null after requireAuth).
+
+**Security rule:** Successful signup and login must rotate and explicitly save the session before returning; logout should be idempotent and treat an already-anonymous session as success.
+
+**Why:** Session rotation prevents session fixation, while idempotent logout avoids turning a harmless repeated sign-out into a user-facing server error.
