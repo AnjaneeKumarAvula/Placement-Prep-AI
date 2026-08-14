@@ -149,9 +149,11 @@ type ResultsViewProps = {
   onRetake: () => void;
   onNext: () => void;
   hasNext: boolean;
+  saveState: "idle" | "saving" | "saved" | "error";
+  onRetrySave: () => void;
 };
 
-function ResultsView({ score, filteredQuiz, answers, onRetake, onNext, hasNext }: ResultsViewProps) {
+function ResultsView({ score, filteredQuiz, answers, onRetake, onNext, hasNext, saveState, onRetrySave }: ResultsViewProps) {
   const passed = score >= 70;
   const correct = filteredQuiz.filter((q) => answers[q.id] === q.correctIndex).length;
 
@@ -175,6 +177,16 @@ function ResultsView({ score, filteredQuiz, answers, onRetake, onNext, hasNext }
             Score 70% or higher to unlock the next topic.
           </div>
         )}
+        <div className="mt-4 min-h-5 text-sm" aria-live="polite">
+          {saveState === "saving" && <span className="text-muted-foreground">Saving your score…</span>}
+          {saveState === "saved" && <span className="text-emerald-600 dark:text-emerald-400">Score saved to your progress.</span>}
+          {saveState === "error" && (
+            <span className="text-rose-600 dark:text-rose-400">
+              Score could not be saved.{" "}
+              <button type="button" className="font-semibold underline" onClick={onRetrySave}>Try again</button>
+            </span>
+          )}
+        </div>
         <div className="flex gap-3 justify-center mt-6">
           <Button variant="outline" onClick={onRetake} className="gap-2">
             <RefreshCw style={{ width: 16, height: 16 }} /> Retake Quiz
@@ -232,6 +244,7 @@ function ResultsView({ score, filteredQuiz, answers, onRetake, onNext, hasNext }
 // ─── CoursePage (main) ────────────────────────────────────────────────────────
 
 type ActiveView = "content" | "exercises" | "quiz" | "results";
+type ScoreSaveState = "idle" | "saving" | "saved" | "error";
 
 export default function CoursePage() {
   const [, params] = useRoute("/courses/:courseId");
@@ -243,25 +256,42 @@ export default function CoursePage() {
   const [completedTopics, setCompletedTopics] = useState<Set<string>>(new Set());
   const [bestScores, setBestScores] = useState<Record<string, number>>({});
   const [progressLoaded, setProgressLoaded] = useState(false);
+  const [progressError, setProgressError] = useState<string | null>(null);
+  const [progressRetry, setProgressRetry] = useState(0);
 
   useEffect(() => {
     if (!courseId) return;
-    Promise.all([apiGetProgress(), apiGetQuizScores()]).then(([topicRecords, scoreRecords]) => {
-      const completed = new Set(
-        topicRecords.filter((r) => r.courseId === courseId).map((r) => r.topicId)
-      );
-      const scores: Record<string, number> = {};
-      scoreRecords
-        .filter((s) => s.courseId === courseId)
-        .forEach((s) => {
-          const pct = Math.round((s.score / s.total) * 100);
-          scores[s.topicId] = Math.max(scores[s.topicId] ?? 0, pct);
-        });
-      setCompletedTopics(completed);
-      setBestScores(scores);
-      setProgressLoaded(true);
-    });
-  }, [courseId]);
+    let active = true;
+    setProgressLoaded(false);
+    setProgressError(null);
+    Promise.all([apiGetProgress(), apiGetQuizScores()])
+      .then(([topicRecords, scoreRecords]) => {
+        if (!active) return;
+        const completed = new Set(
+          topicRecords.filter((r) => r.courseId === courseId).map((r) => r.topicId)
+        );
+        const scores: Record<string, number> = {};
+        scoreRecords
+          .filter((s) => s.courseId === courseId)
+          .forEach((s) => {
+            const pct = Math.round((s.score / s.total) * 100);
+            scores[s.topicId] = Math.max(scores[s.topicId] ?? 0, pct);
+          });
+        setCompletedTopics(completed);
+        setBestScores(scores);
+      })
+      .catch((error: unknown) => {
+        if (active) {
+          setProgressError(error instanceof Error ? error.message : "Unable to load course progress");
+        }
+      })
+      .finally(() => {
+        if (active) setProgressLoaded(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [courseId, progressRetry]);
 
   // ── Derived helpers ─────────────────────────────────────────────────────────
   const isTopicUnlocked = useCallback((topicId: string): boolean => {
@@ -295,7 +325,19 @@ export default function CoursePage() {
   const [quizAnswers, setQuizAnswers] = useState<Record<string, number>>({});
   const [selectedDifficulty, setSelectedDifficulty] = useState<"all" | Difficulty>("all");
   const [quizScore, setQuizScore] = useState(0);
+  const [quizSaveState, setQuizSaveState] = useState<ScoreSaveState>("idle");
+  const [lastQuizCorrect, setLastQuizCorrect] = useState<number | null>(null);
   const sidebarRef = useRef<HTMLDivElement>(null);
+
+  const saveQuizScore = useCallback(async (correct: number, total: number) => {
+    setQuizSaveState("saving");
+    try {
+      await apiSaveQuizScore(courseId, activeTopicId, correct, total);
+      setQuizSaveState("saved");
+    } catch {
+      setQuizSaveState("error");
+    }
+  }, [activeTopicId, courseId]);
 
   const activeTopic = course?.topics.find((t) => t.id === activeTopicId);
   const filteredQuiz = activeTopic?.quiz.filter((q) =>
@@ -310,6 +352,8 @@ export default function CoursePage() {
     setQuizAnswers({});
     setSelectedDifficulty("all");
     setQuizScore(0);
+    setQuizSaveState("idle");
+    setLastQuizCorrect(null);
   }
 
   async function handleSubmitQuiz() {
@@ -319,10 +363,10 @@ export default function CoursePage() {
     });
     const score = Math.round((correct / filteredQuiz.length) * 100);
     setQuizScore(score);
+    setLastQuizCorrect(correct);
     setActiveView("results");
 
-    // Save to DB (fire and forget)
-    apiSaveQuizScore(courseId, activeTopicId, correct, filteredQuiz.length).catch(() => {});
+    void saveQuizScore(correct, filteredQuiz.length);
 
     // Update local best score
     setBestScores((prev) => ({
@@ -332,7 +376,9 @@ export default function CoursePage() {
 
     // Mark topic complete if passed
     if (score >= 70) {
-      apiMarkTopicComplete(courseId, activeTopicId).catch(() => {});
+      apiMarkTopicComplete(courseId, activeTopicId).catch((error: unknown) => {
+        setProgressError(error instanceof Error ? error.message : "Unable to save topic progress");
+      });
       setCompletedTopics((prev) => new Set([...prev, activeTopicId]));
     }
   }
@@ -349,6 +395,8 @@ export default function CoursePage() {
     setActiveView("quiz");
     setQuizAnswers({});
     setQuizScore(0);
+    setQuizSaveState("idle");
+    setLastQuizCorrect(null);
   }
 
   if (!course) {
@@ -389,6 +437,14 @@ export default function CoursePage() {
             <div className="h-1.5 bg-muted rounded-full overflow-hidden">
               <div className="h-full bg-primary rounded-full transition-all duration-500" style={{ width: `${pct}%` }} />
             </div>
+            {progressError && (
+              <div role="alert" className="mt-3 rounded-lg border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-700 dark:text-rose-300">
+                <p>{progressError}</p>
+                <button type="button" className="mt-2 font-semibold underline" onClick={() => setProgressRetry((value) => value + 1)}>
+                  Try again
+                </button>
+              </div>
+            )}
           </div>
 
           <nav className="space-y-1">
@@ -526,6 +582,10 @@ export default function CoursePage() {
                   onRetake={switchToQuiz}
                   onNext={handleNextTopic}
                   hasNext={allTopicIds.indexOf(activeTopicId) < allTopicIds.length - 1}
+                  saveState={quizSaveState}
+                  onRetrySave={() => {
+                    if (lastQuizCorrect !== null) void saveQuizScore(lastQuizCorrect, filteredQuiz.length);
+                  }}
                 />
               )}
             </>

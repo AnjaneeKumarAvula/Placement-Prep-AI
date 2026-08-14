@@ -34,7 +34,7 @@ export default function Dashboard() {
   const { user } = useAuth();
   const streak = useStreak();
   const [quote, setQuote] = useState("");
-  const { summary, quizScores, loading } = useProgressData();
+  const { summary, quizScores, loading, error, reload } = useProgressData();
 
   useEffect(() => {
     setQuote(quotes[Math.floor(Math.random() * quotes.length)]);
@@ -78,6 +78,15 @@ export default function Dashboard() {
             </div>
           )}
         </motion.div>
+
+        {error && (
+          <div role="alert" className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-700 dark:text-rose-300">
+            <span>{error}</span>
+            <Button variant="outline" size="sm" onClick={() => void reload()} className="border-rose-500/30">
+              Try again
+            </Button>
+          </div>
+        )}
 
         {/* Stat Cards */}
         <motion.div className="grid gap-4 md:grid-cols-4" variants={container} initial="hidden" animate="show">

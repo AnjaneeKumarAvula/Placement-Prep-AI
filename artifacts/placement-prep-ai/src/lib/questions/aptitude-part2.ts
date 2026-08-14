@@ -1,4 +1,6 @@
-export const aptitudePart2 = [
+import type { AptitudeQuestion } from "./aptitude";
+
+export const aptitudePart2: AptitudeQuestion[] = [
   // VERBAL ABILITY (60 QUESTIONS) - Categories: Verbal
   {
     category: "Verbal",

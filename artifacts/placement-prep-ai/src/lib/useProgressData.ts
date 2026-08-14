@@ -55,11 +55,13 @@ interface ProgressData {
   mockSessions: MockSessionRecord[];
   hrAnswers: HrAnswerRecord[];
   loading: boolean;
+  error: string | null;
 }
 
-export function useProgressData(): ProgressData & { reload: () => void } {
+export function useProgressData(): ProgressData & { reload: () => Promise<void> } {
   const { user } = useAuth();
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [summary, setSummary] = useState<ProgressSummary | null>(null);
   const [topics, setTopics] = useState<TopicRecord[]>([]);
   const [quizScores, setQuizScores] = useState<QuizScoreRecord[]>([]);
@@ -67,8 +69,13 @@ export function useProgressData(): ProgressData & { reload: () => void } {
   const [hrAnswers, setHrAnswers] = useState<HrAnswerRecord[]>([]);
 
   const reload = useCallback(async () => {
-    if (!user) return;
+    if (!user) {
+      setLoading(false);
+      setError(null);
+      return;
+    }
     setLoading(true);
+    setError(null);
     try {
       const [s, t, q, m, h] = await Promise.all([
         apiGetProgressSummary(),
@@ -82,18 +89,18 @@ export function useProgressData(): ProgressData & { reload: () => void } {
       setQuizScores(q);
       setMockSessions(m);
       setHrAnswers(h);
-    } catch {
-      // fail silently — UI handles empty state
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to load your progress");
     } finally {
       setLoading(false);
     }
   }, [user]);
 
   useEffect(() => {
-    if (user) reload();
+    void reload();
   }, [user, reload]);
 
-  return { summary, topics, quizScores, mockSessions, hrAnswers, loading, reload };
+  return { summary, topics, quizScores, mockSessions, hrAnswers, loading, error, reload };
 }
 
 /** Compute per-course stats from raw topic + score records */

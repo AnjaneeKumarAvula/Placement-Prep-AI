@@ -4,8 +4,7 @@ import { hrCategories } from "@/lib/questions/hr";
 import type { HRCategory } from "@/lib/questions/hr";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { useHrAnswers } from "@/lib/storage";
-import { apiSaveHrAnswer } from "@/lib/progressApi";
+import { apiGetHrAnswers, apiSaveHrAnswer } from "@/lib/progressApi";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import {
@@ -78,6 +77,15 @@ function timerRingColor(seconds: number) {
   return "#22c55e";
 }
 
+function SaveErrorNotice({ error }: { error: string | null }) {
+  if (!error) return null;
+  return (
+    <div role="alert" className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-700 dark:text-rose-300">
+      {error}
+    </div>
+  );
+}
+
 // ─── Circular countdown component ────────────────────────────────────────────
 function CountdownRing({ seconds, total }: { seconds: number; total: number }) {
   const r = 28;
@@ -117,8 +125,46 @@ export default function HRInterview() {
   const [currentDraft, setCurrentDraft] = useState("");
   const [timeLeft, setTimeLeft] = useState(TIMER_SECONDS);
   const [timesUpMsg, setTimesUpMsg] = useState(false);
-  const [answers, setAnswers] = useHrAnswers();
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [answersLoading, setAnswersLoading] = useState(true);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const { toast } = useToast();
+
+  useEffect(() => {
+    let active = true;
+    apiGetHrAnswers()
+      .then((records) => {
+        if (!active) return;
+        const loadedAnswers: Record<string, string> = {};
+        records.forEach((record) => {
+          const category = hrCategories.find((candidate) => candidate.id === record.categoryId);
+          const question = category?.questions.find((candidate) => candidate.question === record.questionText);
+          if (question) loadedAnswers[question.id] = record.answerText;
+        });
+        setAnswers((previous) => ({ ...loadedAnswers, ...previous }));
+      })
+      .catch((error: unknown) => {
+        if (active) setSaveError(error instanceof Error ? error.message : "Unable to load saved HR answers");
+      })
+      .finally(() => {
+        if (active) setAnswersLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const persistAnswer = useCallback(async (categoryId: string, questionText: string, answerText: string) => {
+    if (!answerText.trim()) return false;
+    setSaveError(null);
+    try {
+      await apiSaveHrAnswer(categoryId, questionText, answerText.trim());
+      return true;
+    } catch (error: unknown) {
+      setSaveError(error instanceof Error ? error.message : "Unable to save this answer");
+      return false;
+    }
+  }, []);
 
   // Refs to avoid stale closures inside the interval
   const currentIndexRef = useRef(currentIndex);
@@ -148,7 +194,7 @@ export default function HRInterview() {
             if (qId && draft) {
               setAnswers((prev) => ({ ...prev, [qId]: draft }));
               if (qText && draft.trim()) {
-                apiSaveHrAnswer(cat.id, qText, draft.trim()).catch(() => {});
+                void persistAnswer(cat.id, qText, draft);
               }
             }
             setTimesUpMsg(true);
@@ -174,7 +220,7 @@ export default function HRInterview() {
 
     return () => clearInterval(interval);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [timedMode, view, currentIndex]);
+  }, [persistAnswer, timedMode, view, currentIndex]);
 
   // ─── Start interview ─────────────────────────────────────────────────────
   const startInterview = useCallback((cat: HRCategory, timed: boolean) => {
@@ -199,15 +245,22 @@ export default function HRInterview() {
     saveDraft(selectedCategory, currentIndex, currentDraft);
     const question = selectedCategory.questions[currentIndex];
     if (question && currentDraft.trim()) {
-      apiSaveHrAnswer(selectedCategory.id, question.question, currentDraft.trim()).catch(() => {});
+      void persistAnswer(selectedCategory.id, question.question, currentDraft).then((saved) => {
+        if (saved) toast({ title: "Answer saved", description: "Saved to your profile." });
+      });
+      return;
     }
-    toast({ title: "Answer saved", description: "Saved to your profile." });
+    toast({ title: "Answer not saved", description: "Write an answer before saving." });
   };
 
   // ─── Navigate ────────────────────────────────────────────────────────────
   const navigate = (direction: "prev" | "next") => {
     if (!selectedCategory) return;
     saveDraft(selectedCategory, currentIndex, currentDraft);
+    const question = selectedCategory.questions[currentIndex];
+    if (question && currentDraft.trim()) {
+      void persistAnswer(selectedCategory.id, question.question, currentDraft);
+    }
     const nextIdx = direction === "next" ? currentIndex + 1 : currentIndex - 1;
     setCurrentIndex(nextIdx);
     setCurrentDraft(answers[selectedCategory.questions[nextIdx]?.id] ?? "");
@@ -252,7 +305,9 @@ export default function HRInterview() {
             <p className="text-muted-foreground mt-1">
               Choose your target role and practise {hrCategories.reduce((s, c) => s + c.questions.length, 0)}+ realistic interview questions with guided answers.
             </p>
+            {answersLoading && <p className="text-xs text-muted-foreground mt-2">Loading saved answers…</p>}
           </div>
+          <SaveErrorNotice error={saveError} />
 
           {/* Timed mode callout */}
           <div
@@ -386,6 +441,7 @@ export default function HRInterview() {
               <p className="text-sm font-semibold text-rose-600">Time's up! Moving to the next question…</p>
             </div>
           )}
+          <SaveErrorNotice error={saveError} />
 
           {/* ── Category label ── */}
           <div className="flex items-center gap-3">
@@ -570,6 +626,7 @@ export default function HRInterview() {
             </div>
             <h1 className="text-2xl font-bold mb-1">Interview Complete!</h1>
             <p className="text-muted-foreground mb-2">{selectedCategory.title} — HR Practice Session</p>
+            <SaveErrorNotice error={saveError} />
             {timedMode && (
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-600 bg-amber-500/10 border border-amber-500/20 px-3 py-1 rounded-full mb-4">
                 <Zap className="h-3.5 w-3.5" /> Timed Mode Completed

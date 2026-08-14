@@ -56,8 +56,9 @@ export default function TechnicalInterview() {
         {catInfo && (
           <QuizEngine 
             title={`Technical - ${catInfo.title}`}
-            category={`Technical - ${catInfo.title}`}
             questions={catInfo.questions.slice(0, 10)}
+            courseId="technical"
+            topicId={catInfo.id}
           />
         )}
       </Layout>

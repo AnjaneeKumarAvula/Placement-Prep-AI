@@ -1,4 +1,4 @@
-import { pgTable, text, serial, timestamp, integer } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, timestamp, integer, uniqueIndex } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 import { usersTable } from "./users";
@@ -9,7 +9,9 @@ export const userProgressTable = pgTable("user_progress", {
   courseId: text("course_id").notNull(),
   topicId: text("topic_id").notNull(),
   completedAt: timestamp("completed_at", { withTimezone: true }).notNull().defaultNow(),
-});
+}, (table) => ({
+  userTopicUnique: uniqueIndex("user_progress_user_topic_unique").on(table.userId, table.courseId, table.topicId),
+}));
 
 export const insertUserProgressSchema = createInsertSchema(userProgressTable).omit({ id: true, completedAt: true });
 export type InsertUserProgress = z.infer<typeof insertUserProgressSchema>;

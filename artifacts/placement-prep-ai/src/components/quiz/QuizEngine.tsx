@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { CheckCircle2, XCircle, ArrowRight, RotateCcw, BrainCircuit } from "lucide-react";
-import { useQuizHistory } from "@/lib/storage";
+import { apiSaveQuizScore } from "@/lib/progressApi";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
@@ -17,19 +17,31 @@ export type Question = {
 type QuizEngineProps = {
   title: string;
   questions: Question[];
-  category: string;
-  onComplete?: () => void;
+  courseId: string;
+  topicId: string;
 };
 
-export function QuizEngine({ title, questions, category, onComplete }: QuizEngineProps) {
+type SaveState = "idle" | "saving" | "saved" | "error";
+
+export function QuizEngine({ title, questions, courseId, topicId }: QuizEngineProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [score, setScore] = useState(0);
   const [isFinished, setIsFinished] = useState(false);
-  const [_, setQuizHistory] = useQuizHistory();
+  const [saveState, setSaveState] = useState<SaveState>("idle");
 
   const currentQuestion = questions[currentIndex];
+
+  const saveScore = useCallback(async (finalScore: number) => {
+    setSaveState("saving");
+    try {
+      await apiSaveQuizScore(courseId, topicId, finalScore, questions.length);
+      setSaveState("saved");
+    } catch {
+      setSaveState("error");
+    }
+  }, [courseId, topicId, questions.length]);
   
   if (!currentQuestion) {
     return <div>No questions available.</div>;
@@ -61,17 +73,10 @@ export function QuizEngine({ title, questions, category, onComplete }: QuizEngin
   };
 
   const handleFinish = () => {
-    setIsFinished(true);
     const finalScore = score + (selectedAnswer === currentQuestion.correctIndex ? 1 : 0);
-    
-    setQuizHistory(prev => [...prev, {
-      category,
-      score: finalScore,
-      total: questions.length,
-      date: new Date().toISOString()
-    }]);
-
-    if (onComplete) onComplete();
+    setScore(finalScore);
+    setIsFinished(true);
+    void saveScore(finalScore);
   };
 
   const resetQuiz = () => {
@@ -80,6 +85,7 @@ export function QuizEngine({ title, questions, category, onComplete }: QuizEngin
     setIsSubmitted(false);
     setScore(0);
     setIsFinished(false);
+    setSaveState("idle");
   };
 
   if (isFinished) {
@@ -108,6 +114,19 @@ export function QuizEngine({ title, questions, category, onComplete }: QuizEngin
              : percentage >= 60 ? "Good effort. Review the concepts you missed." 
              : "Keep practicing. Focus on understanding the core concepts."}
           </p>
+
+          <div className="mb-8 min-h-5 text-center text-sm" aria-live="polite">
+            {saveState === "saving" && <span className="text-muted-foreground">Saving your score…</span>}
+            {saveState === "saved" && <span className="text-emerald-600 dark:text-emerald-400">Score saved to your progress.</span>}
+            {saveState === "error" && (
+              <span className="text-rose-600 dark:text-rose-400">
+                Score could not be saved.{" "}
+                <button type="button" className="font-semibold underline" onClick={() => void saveScore(score)}>
+                  Try again
+                </button>
+              </span>
+            )}
+          </div>
           
           <div className="flex gap-4">
             <Button onClick={resetQuiz} variant="outline" className="rounded-xl h-12 px-6" data-testid="button-retry-quiz">

@@ -1,6 +1,6 @@
 import { Layout } from "@/components/layout/Layout";
 import { Link } from "wouter";
-import { getCompletedCount } from "@/lib/courseStorage";
+import { useProgressData } from "@/lib/useProgressData";
 import { javascriptCourse } from "@/lib/courses/javascript-course";
 import { dsaCourse } from "@/lib/courses/dsa-course";
 import { reactCourse } from "@/lib/courses/react-course";
@@ -11,7 +11,7 @@ import { sqlCourse } from "@/lib/courses/sql-course";
 import type { Course } from "@/lib/courses/types";
 import {
   GraduationCap, GitBranch, Clock, BarChart2, ChevronRight,
-  Atom, Database, Cpu, Network, Table2,
+  Atom, Database, Cpu, Network, Table2, Loader2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -53,6 +53,8 @@ const courseAccentColors: Record<string, string> = {
 };
 
 export default function Courses() {
+  const { topics, loading, error, reload } = useProgressData();
+
   return (
     <Layout>
       <div className="flex flex-col gap-8 pb-10">
@@ -65,9 +67,18 @@ export default function Courses() {
           </p>
         </div>
 
+        {error && (
+          <div role="alert" className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-700 dark:text-rose-300">
+            <span>{error}</span>
+            <button type="button" onClick={() => void reload()} className="self-start sm:self-auto rounded-lg border border-rose-500/30 px-3 py-1.5 font-medium hover:bg-rose-500/10">
+              Try again
+            </button>
+          </div>
+        )}
+
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {allCourses.map((course, idx) => {
-            const completedCount = getCompletedCount(course.id);
+            const completedCount = topics.filter((topic) => topic.courseId === course.id).length;
             const pct = Math.round((completedCount / course.totalTopics) * 100);
             const accentGradient = courseAccentColors[course.id] || "from-primary/20 to-transparent";
             return (
@@ -108,8 +119,8 @@ export default function Courses() {
 
                 <div className="relative mb-4">
                   <div className="flex justify-between text-xs text-muted-foreground mb-1.5">
-                    <span>{completedCount}/{course.totalTopics} completed</span>
-                    <span>{pct}%</span>
+                   <span>{loading ? <Loader2 className="inline h-3 w-3 animate-spin" /> : `${completedCount}/${course.totalTopics} completed`}</span>
+                   <span>{loading ? "…" : `${pct}%`}</span>
                   </div>
                   <div className="h-2 bg-muted rounded-full overflow-hidden">
                     <div
@@ -124,7 +135,7 @@ export default function Courses() {
                     className="relative btn-premium text-white w-full py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2"
                     data-testid={`btn-start-course-${course.id}`}
                   >
-                    {completedCount > 0 ? "Continue Learning" : "Start Learning"}
+                     {completedCount > 0 ? "Continue Learning" : "Start Learning"}
                     <ChevronRight style={{ width: 16, height: 16 }} />
                   </button>
                 </Link>

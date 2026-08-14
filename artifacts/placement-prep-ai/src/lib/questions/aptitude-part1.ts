@@ -1,4 +1,6 @@
-export const aptitudePart1 = [
+import type { AptitudeQuestion } from "./aptitude";
+
+export const aptitudePart1: AptitudeQuestion[] = [
   // --------------------------------------------------------------------------
   // QUANTITATIVE APTITUDE (70 Questions)
   // --------------------------------------------------------------------------

@@ -103,9 +103,9 @@ export default function AptitudePractice() {
           </Button>
           <QuizEngine
             title={`${cat.title} — ${cat.quizSize} Random Questions`}
-            category={`Aptitude - ${cat.title}`}
             questions={quizQuestions}
-            onComplete={handleBack}
+            courseId="aptitude"
+            topicId={cat.id}
           />
         </div>
       </Layout>

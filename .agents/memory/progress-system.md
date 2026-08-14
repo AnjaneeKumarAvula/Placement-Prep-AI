@@ -21,7 +21,7 @@ description: Full DB-backed progress tracking — tables, API routes, frontend h
 
 ### Frontend (artifacts/placement-prep-ai)
 - `src/lib/progressApi.ts` — raw fetch helpers for all progress endpoints
-- `src/lib/useProgressData.ts` — React hook that fetches all progress in parallel; returns `{ summary, topics, quizScores, mockSessions, hrAnswers, loading, reload }`
+- `src/lib/useProgressData.ts` — React hook that fetches all progress in parallel; returns progress data plus `loading`, `error`, and `reload`
 - `src/pages/Profile.tsx` — full profile page with stats, course bars, quiz history, mock history
 - `src/pages/Dashboard.tsx` — uses useProgressData (no localStorage)
 - `src/pages/Analytics.tsx` — uses useProgressData (no localStorage)

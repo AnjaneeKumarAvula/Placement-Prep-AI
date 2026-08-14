@@ -55,8 +55,9 @@ export default function JavaScriptPrep() {
         {levelInfo && (
           <QuizEngine 
             title={`JavaScript - ${levelInfo.title}`}
-            category={`JavaScript - ${levelInfo.title}`}
             questions={levelInfo.questions.slice(0, 10)}
+            courseId="javascript"
+            topicId={levelInfo.id}
           />
         )}
       </Layout>

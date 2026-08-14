@@ -40,7 +40,7 @@ function StatCard({ icon: Icon, label, value, sub, color }: {
 
 export default function Profile() {
   const { user } = useAuth();
-  const { summary, topics, quizScores, mockSessions, hrAnswers, loading } = useProgressData();
+  const { summary, topics, quizScores, mockSessions, hrAnswers, loading, error, reload } = useProgressData();
   const streak = useStreak();
 
   const totalTopics = allCourses.reduce((s, c) => s + c.topics.length, 0);
@@ -67,6 +67,15 @@ export default function Profile() {
           </h1>
           <p className="text-muted-foreground mt-1">Your learning journey and performance at a glance.</p>
         </div>
+
+        {error && (
+          <div role="alert" className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-700 dark:text-rose-300">
+            <span>{error}</span>
+            <button type="button" onClick={() => void reload()} className="self-start sm:self-auto rounded-lg border border-rose-500/30 px-3 py-1.5 font-medium hover:bg-rose-500/10">
+              Try again
+            </button>
+          </div>
+        )}
 
         {loading ? (
           <div className="flex justify-center py-20">

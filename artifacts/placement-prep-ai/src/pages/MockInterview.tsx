@@ -197,18 +197,35 @@ export default function MockInterview() {
 
   const currentQ = questions[currentIdx];
   const dbSavedRef = useRef(false);
+  const [dbSaveState, setDbSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const [dbSaveError, setDbSaveError] = useState<string | null>(null);
+
+  const saveSession = useCallback(async (sessionScore: number) => {
+    setDbSaveState("saving");
+    setDbSaveError(null);
+    try {
+      await apiSaveMockSession(role, roundType, sessionScore, 100);
+      setDbSaveState("saved");
+    } catch (error: unknown) {
+      dbSavedRef.current = false;
+      setDbSaveState("error");
+      setDbSaveError(error instanceof Error ? error.message : "Unable to save this interview session");
+    }
+  }, [role, roundType]);
 
   // Save session to DB when interview ends
   useEffect(() => {
     if (phase === "results" && records.length > 0 && !dbSavedRef.current) {
       dbSavedRef.current = true;
       const { score } = calculateScore(records);
-      apiSaveMockSession(role, roundType, score, 100).catch(() => {});
+      void saveSession(score);
     }
     if (phase === "setup") {
       dbSavedRef.current = false;
+      setDbSaveState("idle");
+      setDbSaveError(null);
     }
-  }, [phase, records, role, roundType]);
+  }, [phase, records, saveSession]);
 
   const saveAndAdvance = useCallback((skipped = false) => {
     const timeSpent = ROUND_DURATION - timeLeft;
@@ -451,6 +468,22 @@ export default function MockInterview() {
               </div>
             ))}
           </div>
+        </div>
+        <div className="min-h-5 text-center text-sm" aria-live="polite">
+          {dbSaveState === "saving" && <span className="text-muted-foreground">Saving your session…</span>}
+          {dbSaveState === "saved" && <span className="text-emerald-600 dark:text-emerald-400">Session saved to your progress.</span>}
+          {dbSaveState === "error" && (
+            <span className="text-rose-600 dark:text-rose-400">
+              {dbSaveError ?? "Session could not be saved."}{" "}
+              <button
+                type="button"
+                className="font-semibold underline"
+                onClick={() => void saveSession(score)}
+              >
+                Try again
+              </button>
+            </span>
+          )}
         </div>
 
         {/* Stats */}

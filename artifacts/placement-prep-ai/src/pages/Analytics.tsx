@@ -26,7 +26,7 @@ const courseShortNames: Record<string, string> = {
 };
 
 export default function Analytics() {
-  const { quizScores, mockSessions, topics, summary, loading } = useProgressData();
+  const { quizScores, mockSessions, topics, summary, loading, error, reload } = useProgressData();
 
   const { recentScores, radarData, strongAreas, weakAreas, courseProgress, trendData } = useMemo(() => {
     // Last 10 quiz sessions — bar chart
@@ -90,6 +90,15 @@ export default function Analytics() {
           <h1 className="text-3xl font-bold tracking-tight gradient-text inline-block">Progress Analytics</h1>
           <p className="text-muted-foreground mt-1">Track improvement across courses, quizzes, and mock interviews.</p>
         </div>
+
+        {error && (
+          <div role="alert" className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-700 dark:text-rose-300">
+            <span>{error}</span>
+            <button type="button" onClick={() => void reload()} className="self-start sm:self-auto rounded-lg border border-rose-500/30 px-3 py-1.5 font-medium hover:bg-rose-500/10">
+              Try again
+            </button>
+          </div>
+        )}
 
         {/* Summary stats */}
         {summary && (
