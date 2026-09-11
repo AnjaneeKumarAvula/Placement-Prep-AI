@@ -18,12 +18,14 @@ export interface ProgressSummary {
 }
 
 export interface TopicRecord {
+  id?: string;
   courseId: string;
   topicId: string;
+  completedAt?: string;
 }
 
 export interface QuizScoreRecord {
-  id: number;
+  id: string;
   courseId: string;
   topicId: string;
   score: number;
@@ -32,7 +34,7 @@ export interface QuizScoreRecord {
 }
 
 export interface MockSessionRecord {
-  id: number;
+  id: string;
   role: string;
   roundType: string;
   score: number;
@@ -41,7 +43,7 @@ export interface MockSessionRecord {
 }
 
 export interface HrAnswerRecord {
-  id: number;
+  id: string;
   categoryId: string;
   questionText: string;
   answerText: string;

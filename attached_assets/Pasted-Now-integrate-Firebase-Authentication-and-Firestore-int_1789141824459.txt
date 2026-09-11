@@ -1,0 +1,93 @@
+Now integrate Firebase Authentication and Firestore into the existing Placement Prep AI application.
+
+IMPORTANT:
+Do not break or remove the existing application features.
+Do not replace working course, aptitude, HR interview, quiz, or dashboard functionality.
+
+AUTHENTICATION:
+- Use Firebase Authentication.
+- Support Email/Password registration and login.
+- Support Continue with Google.
+- Support logout.
+- Persist the Firebase authentication session.
+- Protect user-only dashboard routes.
+- Show the logged-in user's name and email.
+- Handle authentication errors properly.
+
+FIRESTORE:
+Use Cloud Firestore as the primary database for user-specific application data.
+
+Create a users collection where each document uses the Firebase Auth user UID.
+
+Store:
+- name
+- email
+- profile information
+- registration date
+- last login
+
+Store user learning data:
+- course progress
+- completed lessons
+- completed topics
+- quiz attempts
+- quiz scores
+- aptitude results
+- HR interview answers
+- technical interview results
+- mock interview results
+- learning streak
+- total study time
+
+USER DASHBOARD:
+After login, load the user's data from Firestore and display:
+- Overall completion percentage
+- Completed courses
+- Completed topics
+- Remaining topics
+- Quiz performance
+- Aptitude performance
+- HR interview progress
+- Mock interview performance
+- Learning streak
+
+DATA ISOLATION:
+Each user must only be able to read and write their own data.
+Use Firebase Authentication UID to identify users.
+Do not expose one user's progress to another user.
+
+MIGRATION:
+The current application may use localStorage or the existing server session for some data.
+Do not delete existing functionality.
+Gradually make Firestore the primary source of user progress data.
+Preserve existing data where possible.
+
+SECURITY:
+- Use Firebase Auth for authentication.
+- Add proper Firestore security rules.
+- Users can read/write only their own user data.
+- Validate data before writing to Firestore.
+- Never store plaintext passwords.
+
+FORGOT PASSWORD:
+Use Firebase's secure password-reset email functionality for Email/Password accounts.
+
+UI:
+- Keep the existing design.
+- Add a professional login page with:
+  Email
+  Password
+  Login
+  Continue with Google
+  Forgot Password
+  Create Account
+
+- Add a registration page.
+- Add logout functionality.
+- Show loading states and meaningful error messages.
+
+QUALITY:
+Test registration, login, Google login, logout, protected routes, Firestore read/write, progress saving, quiz score saving, and password reset.
+
+Do not create mock authentication or fake database data.
+Everything must use the real Firebase project connected to this application.

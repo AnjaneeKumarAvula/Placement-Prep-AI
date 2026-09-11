@@ -18,6 +18,7 @@ import CompanyPrep from "@/pages/CompanyPrep";
 import MockInterview from "@/pages/MockInterview";
 import Login from "@/pages/Login";
 import Signup from "@/pages/Signup";
+import ForgotPassword from "@/pages/ForgotPassword";
 import Profile from "@/pages/Profile";
 import { Loader2 } from "lucide-react";
 
@@ -52,6 +53,7 @@ function Router() {
     <Switch>
       <Route path="/login" component={() => <PublicOnlyRoute component={Login} />} />
       <Route path="/signup" component={() => <PublicOnlyRoute component={Signup} />} />
+      <Route path="/forgot-password" component={() => <PublicOnlyRoute component={ForgotPassword} />} />
       <Route path="/" component={() => <ProtectedRoute component={Dashboard} />} />
       <Route path="/courses" component={() => <ProtectedRoute component={Courses} />} />
       <Route path="/courses/:courseId" component={() => <ProtectedRoute component={CoursePage} />} />

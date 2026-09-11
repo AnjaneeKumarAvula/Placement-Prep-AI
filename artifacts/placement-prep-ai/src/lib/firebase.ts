@@ -1,5 +1,12 @@
 import { getAnalytics, isSupported, type Analytics } from "firebase/analytics";
 import { initializeApp } from "firebase/app";
+import {
+  getAuth,
+  GoogleAuthProvider,
+  browserLocalPersistence,
+  setPersistence,
+} from "firebase/auth";
+import { getFirestore } from "firebase/firestore";
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "AIzaSyBiQZ388nbX0rm4I1UxGJs2vVp-RF576o",
@@ -12,6 +19,12 @@ const firebaseConfig = {
 };
 
 export const firebaseApp = initializeApp(firebaseConfig);
+export const firebaseAuth = getAuth(firebaseApp);
+export const googleProvider = new GoogleAuthProvider();
+export const firestore = getFirestore(firebaseApp);
+
+// Keep the Firebase session across browser restarts and tabs.
+export const firebasePersistence = setPersistence(firebaseAuth, browserLocalPersistence);
 
 /**
  * Analytics is opt-in because it requires a valid Firebase API key and may be

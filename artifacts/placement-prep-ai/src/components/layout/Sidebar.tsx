@@ -18,7 +18,6 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { useTheme } from "next-themes";
-import { useStreak } from "@/lib/storage";
 import { useAuth } from "@/lib/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
@@ -39,8 +38,8 @@ const navItems = [
 export function Sidebar() {
   const [location] = useLocation();
   const { theme, setTheme } = useTheme();
-  const streak = useStreak();
   const { user, logout, loggingOut } = useAuth();
+  const streak = user?.learningStreak ?? 0;
   const { toast } = useToast();
   const [userMenuOpen, setUserMenuOpen] = useState(false);
 

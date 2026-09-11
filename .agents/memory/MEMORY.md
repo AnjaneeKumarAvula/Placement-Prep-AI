@@ -2,3 +2,4 @@
 - [Auth Architecture](auth-architecture.md) — session-based auth with express-session + bcryptjs + connect-pg-simple; SESSION_SECRET env var is set
 - [Placement Prep AI Progress System](progress-system.md) — full DB-backed progress: topics, quiz scores, mock sessions, HR answers; no localStorage for primary data
 - [Firebase Analytics Setup](firebase-analytics.md) — Firebase app is connected; Analytics stays opt-in until the supplied API key is accepted by Firebase
+- [Firebase Auth and Data](firebase-auth-data.md) — Firebase Auth owns the frontend session; Firestore owns UID-scoped learning data while legacy server code remains

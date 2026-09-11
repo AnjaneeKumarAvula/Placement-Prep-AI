@@ -1,0 +1,118 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return signedIn() && request.auth.uid == userId;
+    }
+
+    function validUserDocument() {
+      return request.resource.data.keys().hasOnly([
+          'name',
+          'email',
+          'profile',
+          'registrationDate',
+          'lastLogin',
+          'learningStreak',
+          'learningStreakLastVisit',
+          'totalStudyTimeMinutes'
+        ])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 120
+        && request.resource.data.email is string
+        && request.resource.data.profile is map
+        && request.resource.data.profile.keys().hasOnly(['photoURL', 'provider'])
+        && request.resource.data.learningStreak is int
+        && request.resource.data.learningStreak >= 0
+        && request.resource.data.totalStudyTimeMinutes is int
+        && request.resource.data.totalStudyTimeMinutes >= 0;
+    }
+
+    function validTopic() {
+      return request.resource.data.keys().hasOnly(['courseId', 'topicId', 'completedAt'])
+        && request.resource.data.courseId is string
+        && request.resource.data.courseId.size() > 0
+        && request.resource.data.courseId.size() <= 100
+        && request.resource.data.topicId is string
+        && request.resource.data.topicId.size() > 0
+        && request.resource.data.topicId.size() <= 160
+        && request.resource.data.completedAt is timestamp;
+    }
+
+    function validQuizAttempt() {
+      return request.resource.data.keys().hasOnly(['courseId', 'topicId', 'score', 'total', 'createdAt'])
+        && request.resource.data.courseId is string
+        && request.resource.data.topicId is string
+        && request.resource.data.score is int
+        && request.resource.data.total is int
+        && request.resource.data.score >= 0
+        && request.resource.data.total > 0
+        && request.resource.data.score <= request.resource.data.total
+        && request.resource.data.createdAt is timestamp;
+    }
+
+    function validMockSession() {
+      return request.resource.data.keys().hasOnly(['role', 'roundType', 'score', 'total', 'createdAt'])
+        && request.resource.data.role is string
+        && request.resource.data.role.size() > 0
+        && request.resource.data.role.size() <= 100
+        && request.resource.data.roundType is string
+        && request.resource.data.roundType.size() > 0
+        && request.resource.data.roundType.size() <= 40
+        && request.resource.data.score is int
+        && request.resource.data.total is int
+        && request.resource.data.score >= 0
+        && request.resource.data.total > 0
+        && request.resource.data.score <= request.resource.data.total
+        && request.resource.data.createdAt is timestamp;
+    }
+
+    function validHrAnswer() {
+      return request.resource.data.keys().hasOnly(['categoryId', 'questionText', 'answerText', 'savedAt'])
+        && request.resource.data.categoryId is string
+        && request.resource.data.questionText is string
+        && request.resource.data.answerText is string
+        && request.resource.data.categoryId.size() > 0
+        && request.resource.data.categoryId.size() <= 100
+        && request.resource.data.questionText.size() > 0
+        && request.resource.data.questionText.size() <= 1000
+        && request.resource.data.answerText.size() <= 10000
+        && request.resource.data.savedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create, update: if isOwner(userId) && validUserDocument();
+      allow delete: if isOwner(userId);
+
+      match /completedTopics/{topicId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId) && validTopic();
+        allow delete: if isOwner(userId);
+      }
+
+      match /quizAttempts/{attemptId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId) && validQuizAttempt();
+        allow delete: if isOwner(userId);
+      }
+
+      match /mockSessions/{sessionId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId) && validMockSession();
+        allow delete: if isOwner(userId);
+      }
+
+      match /hrAnswers/{answerId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId) && validHrAnswer();
+        allow delete: if isOwner(userId);
+      }
+    }
+  }
+}

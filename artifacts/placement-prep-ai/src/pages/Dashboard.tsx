@@ -2,7 +2,6 @@ import { Layout } from "@/components/layout/Layout";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import { PomodoroTimer } from "@/components/PomodoroTimer";
-import { useStreak } from "@/lib/storage";
 import { useProgressData } from "@/lib/useProgressData";
 import { useAuth } from "@/lib/AuthContext";
 import { quotes } from "@/lib/quotes";
@@ -32,7 +31,7 @@ const item = { hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0, transiti
 
 export default function Dashboard() {
   const { user } = useAuth();
-  const streak = useStreak();
+  const streak = user?.learningStreak ?? 0;
   const [quote, setQuote] = useState("");
   const { summary, quizScores, loading, error, reload } = useProgressData();
 

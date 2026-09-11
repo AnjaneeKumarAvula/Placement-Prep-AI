@@ -1,104 +1,52 @@
-const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
+import {
+  getProgress,
+  getProgressSummary,
+  getQuizScores,
+  getMockSessions,
+  getHrAnswers,
+  markTopicComplete,
+  saveQuizScore,
+  saveMockSession,
+  saveHrAnswer,
+  type TopicRecord,
+  type QuizScoreRecord,
+  type MockSessionRecord,
+  type HrAnswerRecord,
+} from "@/lib/firestoreProgress";
 
-async function apiFetch(path: string, options?: RequestInit) {
-  return fetch(`${BASE}/api${path}`, {
-    credentials: "include",
-    headers: { "Content-Type": "application/json" },
-    ...options,
-  });
-}
-
-async function errorMessage(res: Response, fallback: string): Promise<string> {
-  try {
-    const data: unknown = await res.json();
-    if (
-      typeof data === "object" &&
-      data !== null &&
-      "error" in data &&
-      typeof data.error === "string"
-    ) {
-      return data.error;
-    }
-  } catch {
-    // Keep the fallback for empty or non-JSON server responses.
-  }
-  return fallback;
-}
-
-async function ensureOk(res: Response, fallback: string): Promise<Response> {
-  if (!res.ok) {
-    throw new Error(await errorMessage(res, fallback));
-  }
-  return res;
-}
-
-// ─── Topics ───────────────────────────────────────────────────────────────────
+export type { TopicRecord, QuizScoreRecord, MockSessionRecord, HrAnswerRecord };
 
 export async function apiMarkTopicComplete(courseId: string, topicId: string) {
-  const res = await apiFetch("/progress/topics", {
-    method: "POST",
-    body: JSON.stringify({ courseId, topicId }),
-  });
-  return (await ensureOk(res, "Failed to save progress")).json();
+  return markTopicComplete(courseId, topicId);
 }
 
-export async function apiGetProgress(): Promise<Array<{ courseId: string; topicId: string }>> {
-  const res = await apiFetch("/progress/topics");
-  return (await ensureOk(res, "Unable to load progress")).json();
+export async function apiGetProgress(): Promise<TopicRecord[]> {
+  return getProgress();
 }
-
-// ─── Quiz Scores ──────────────────────────────────────────────────────────────
 
 export async function apiSaveQuizScore(courseId: string, topicId: string, score: number, total: number) {
-  const res = await apiFetch("/progress/quiz-scores", {
-    method: "POST",
-    body: JSON.stringify({ courseId, topicId, score, total }),
-  });
-  return (await ensureOk(res, "Failed to save quiz score")).json();
+  return saveQuizScore(courseId, topicId, score, total);
 }
 
-export async function apiGetQuizScores(): Promise<Array<{
-  id: number; courseId: string; topicId: string; score: number; total: number; createdAt: string;
-}>> {
-  const res = await apiFetch("/progress/quiz-scores");
-  return (await ensureOk(res, "Unable to load quiz scores")).json();
+export async function apiGetQuizScores(): Promise<QuizScoreRecord[]> {
+  return getQuizScores();
 }
-
-// ─── Mock Sessions ────────────────────────────────────────────────────────────
 
 export async function apiSaveMockSession(role: string, roundType: string, score: number, total: number) {
-  const res = await apiFetch("/progress/mock-sessions", {
-    method: "POST",
-    body: JSON.stringify({ role, roundType, score, total }),
-  });
-  return (await ensureOk(res, "Failed to save session")).json();
+  return saveMockSession(role, roundType, score, total);
 }
 
-export async function apiGetMockSessions(): Promise<Array<{
-  id: number; role: string; roundType: string; score: number; total: number; createdAt: string;
-}>> {
-  const res = await apiFetch("/progress/mock-sessions");
-  return (await ensureOk(res, "Unable to load interview sessions")).json();
+export async function apiGetMockSessions(): Promise<MockSessionRecord[]> {
+  return getMockSessions();
 }
-
-// ─── HR Answers ───────────────────────────────────────────────────────────────
 
 export async function apiSaveHrAnswer(categoryId: string, questionText: string, answerText: string) {
-  const res = await apiFetch("/progress/hr-answers", {
-    method: "POST",
-    body: JSON.stringify({ categoryId, questionText, answerText }),
-  });
-  return (await ensureOk(res, "Failed to save HR answer")).json();
+  return saveHrAnswer(categoryId, questionText, answerText);
 }
 
-export async function apiGetHrAnswers(): Promise<Array<{
-  id: number; categoryId: string; questionText: string; answerText: string; savedAt: string;
-}>> {
-  const res = await apiFetch("/progress/hr-answers");
-  return (await ensureOk(res, "Unable to load HR answers")).json();
+export async function apiGetHrAnswers(): Promise<HrAnswerRecord[]> {
+  return getHrAnswers();
 }
-
-// ─── Summary ─────────────────────────────────────────────────────────────────
 
 export async function apiGetProgressSummary(): Promise<{
   topicsCompleted: number;
@@ -107,7 +55,6 @@ export async function apiGetProgressSummary(): Promise<{
   mockSessionsCompleted: number;
   avgMockScore: number;
   studyMinutes: number;
-} | null> {
-  const res = await apiFetch("/progress/summary");
-  return (await ensureOk(res, "Unable to load progress summary")).json();
+}> {
+  return getProgressSummary();
 }

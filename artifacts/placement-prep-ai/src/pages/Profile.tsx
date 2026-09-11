@@ -15,7 +15,6 @@ import {
   Star, Flame,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useStreak } from "@/lib/storage";
 
 const allCourses: Course[] = [
   javascriptCourse, reactCourse, dsaCourse, dbmsCourse, osCourse, cnCourse, sqlCourse,
@@ -41,7 +40,7 @@ function StatCard({ icon: Icon, label, value, sub, color }: {
 export default function Profile() {
   const { user } = useAuth();
   const { summary, topics, quizScores, mockSessions, hrAnswers, loading, error, reload } = useProgressData();
-  const streak = useStreak();
+  const streak = user?.learningStreak ?? 0;
 
   const totalTopics = allCourses.reduce((s, c) => s + c.topics.length, 0);
   const completedTopicIds = new Set(topics.map((t) => `${t.courseId}:${t.topicId}`));
