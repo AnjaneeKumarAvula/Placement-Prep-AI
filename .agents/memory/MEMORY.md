@@ -1,3 +1,4 @@
 - [API Server Zod Version](api-server-zod.md) — api-server uses Zod v3 (not v4); use z.string().email() not z.email()
 - [Auth Architecture](auth-architecture.md) — session-based auth with express-session + bcryptjs + connect-pg-simple; SESSION_SECRET env var is set
 - [Placement Prep AI Progress System](progress-system.md) — full DB-backed progress: topics, quiz scores, mock sessions, HR answers; no localStorage for primary data
+- [Firebase Analytics Setup](firebase-analytics.md) — Firebase app is connected; Analytics stays opt-in until the supplied API key is accepted by Firebase
