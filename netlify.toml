@@ -1,0 +1,12 @@
+[build]
+  command = "pnpm --filter @workspace/placement-prep-ai... run build"
+  publish = "artifacts/placement-prep-ai/dist/public"
+
+[build.environment]
+  BASE_PATH = "/"
+  PORT = "4173"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
