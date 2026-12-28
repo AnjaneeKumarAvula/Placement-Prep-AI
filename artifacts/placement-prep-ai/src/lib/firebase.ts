@@ -9,7 +9,7 @@ import {
 import { getFirestore } from "firebase/firestore";
 
 const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "AIzaSyBiQZ388nbX0rm4I1UxGJs2vVp-RF576o",
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "AIzaSyBiQZ388nbtX0rm4I1UxGJs2vVp-RF576o",
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "placement-prep-ai-9ffd2.firebaseapp.com",
   projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "placement-prep-ai-9ffd2",
   storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || "placement-prep-ai-9ffd2.firebasestorage.app",
